@@ -9,7 +9,7 @@
 | [Velocity](https://docs.papermc.io/velocity/) | 推荐 3.3.0 及以上 |
 | Java | 17 及以上 |
 | [LuckPerms for Velocity](https://luckperms.net/download) | 推荐 5.4+，用于前缀/后缀/组别与权限 |
-| [VeloChatX](https://github.com/Danburen/VeloChatX/releases) | 推荐 2.1.0 及以上 |
+| [VeloChatX](https://github.com/Danburen/VeloChatX/releases) | 推荐 2.1.1 及以上 |
 
 > [!NOTE]
 > LuckPerms 不是启动插件的硬性依赖，但没有它就无法获取 `{prefix}`、`{suffix}`、`{group}`，也无法给玩家/管理员授权。
@@ -27,17 +27,19 @@
 
 ```text
 plugins/VeloChatX/
-├─ config.yml          # 主配置（聊天、频道、Tab、违禁词、更新检查等）
+├─ config.yml          # 主配置（聊天、频道、Tab、违禁词、更新检查、远程平台等）
 ├─ broadcast.yml       # 定时广播 + 玩家进出广播
 ├─ message.yml         # 玩家可见消息（可自定义）
-├─ data.db.mv.db       # H2 玩家数据库（屏蔽列表、聊天开关等）
+├─ data.db.mv.db       # H2 数据库（屏蔽、聊天开关、封禁、远程凭据等）
+├─ remote.key          # 远程凭据的本地加密密钥（自动生成，请勿公开）
 └─ bak/                # 执行 config update / migration 时的备份
 ```
 
 - `config.yml`：绝大部分功能在这里配置，见[主配置](/guide/config/main)与[跨服聊天与频道配置](/guide/config/cross-server-chat)。
 - `broadcast.yml`：定时广播见[定时广播配置](/guide/config/active-broadcast)，玩家进出广播见[玩家进出广播配置](/guide/config/passive-broadcast)。
-- `message.yml`：提及、私聊、屏蔽、违禁词等玩家可见文本；**键不能删除或改名**，值可以修改。
-- `data.db.mv.db`：玩家数据与屏蔽关系，删除后会丢失所有玩家的屏蔽列表与聊天开关状态。
+- `message.yml`：提及、私聊、屏蔽、违禁词、封禁等玩家可见文本；**键不能删除或改名**，值可以修改。
+- `data.db.mv.db`：玩家数据、屏蔽关系、聊天开关与封禁记录；启用远程平台后还会保存加密后的 API key 与待发送结果。删除后会丢失这些数据。
+- `remote.key`：加密/解密远程 API key 的本地密钥文件，请勿分享；不要单独泄露它。
 - `bak/`：只有执行过配置更新/迁移后才会出现，内含最近一次被覆盖前的配置备份。
 - `system-message/*.yml`：命令帮助、状态输出、绑定诊断等管理员文本，打包在 jar 内，不会生成到插件目录。
 
@@ -46,7 +48,7 @@ plugins/VeloChatX/
 
 ## 第一次配置建议
 
-1. **确认服务器 ID**：`velocity.toml` 的 `[servers]`、`config.yml` 的 `server.list`、`channels.channel-list` 三处保持一致（区分大小写）。
+1. **确认服务器 ID 与频道名**：`velocity.toml` 的 `[servers]` 与 `config.yml` 的 `server.list` 键保持一致；`server.list.<id>.channels` 填写 `channels.channel-list` 中存在的频道名（均区分大小写）。
 2. **配置显示名与频道**：参照[跨服聊天与频道配置](/guide/config/cross-server-chat)。
 3. **决定是否全服互通**：`channels.global: true` 表示所有服务器互通；`false` 表示只允许同频道互通。
 4. **按需开启广播**：定时广播默认开启，可在 `broadcast.yml` 中调整间隔与内容。

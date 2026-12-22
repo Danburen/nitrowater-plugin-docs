@@ -9,13 +9,13 @@
 | `server` | 每个后端服务器的**显示名**与**所属频道**（服务器视角） |
 | `channels` | 频道的**元数据**：显示名、进入提示，以及是否全服互通（频道视角） |
 
-## 先理解三个 ID
+## 先区分三类名称
 
-在开始配置前，请先确认三个地方的服务器 ID 完全一致（**区分大小写**）：
+在开始配置前，请先确认下列名称的对应关系（**区分大小写**）：
 
-1. `velocity.toml` 中 `[servers]` 的键；
-2. `config.yml` 中 `server.list` 下的键；
-3. `channels.channel-list` 中 `channel-list` 下的频道名（频道名与服务器 ID 是两套命名，不要混用）。
+1. `velocity.toml` 中 `[servers]` 的键是**后端服务器 ID**；
+2. `config.yml` 中 `server.list` 下的键必须与第 1 项的服务器 ID 完全一致；
+3. `channels.channel-list` 下的键是**频道名**，与服务器 ID 是两套命名，不要混用；`server.list.<id>.channels` 中引用的频道名必须存在于 `channels.channel-list`。
 
 ```toml
 # velocity.toml
@@ -111,7 +111,7 @@ channels:
   - `message`：提示文本，支持占位符。
 
 > [!NOTE]
-> 一个服务器可以属于多个频道。此时 `{channel}` 会显示**配置中第一个匹配到的频道**。
+> 一个服务器可以属于多个频道。此时 `{channel}` 会显示**匹配到的一个频道**（当前实现不保证按配置顺序选择）。
 > 判断两个服务器能否通信时，只要它们有任意一个共同频道即可。
 
 ## 旧版配置兼容与迁移
@@ -164,7 +164,7 @@ channels:
 | 状态 | 含义 | 处理建议 |
 |---|---|---|
 | `BOUND` | 配置中声明了，且 Velocity 中存在 | 正常 |
-| `UNBOUND` | Velocity 中存在，但配置中没有声明 | 补充 `server.list`，或忽略（会显示原始 ID） |
+| `UNBOUND` | Velocity 中存在，但配置中没有声明 | 补充 `server.list`，或忽略（按 `display-enable` 显示原始 ID 或 `[原始 ID]`） |
 | `PHANTOM` | 配置中声明了，但 Velocity 中不存在 | 检查 ID 拼写与大小写 |
 
 常见提示与含义：

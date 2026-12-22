@@ -9,13 +9,13 @@ Two sections in `config.yml` are involved:
 | `server` | Each backend's **display name** and **channels** (server-centric) |
 | `channels` | Channel **metadata**: display name, welcome message, and global mode (channel-centric) |
 
-## Three IDs must match
+## Three kinds of names
 
-Before configuring, make sure these three places use exactly the same server IDs (**case-sensitive**):
+Before configuring, check how these names relate (**case-sensitive**):
 
-1. Keys under `[servers]` in `velocity.toml`;
-2. Keys under `server.list` in `config.yml`;
-3. Channel names under `channels.channel-list` (channels and server IDs are different namespaces).
+1. Keys under `[servers]` in `velocity.toml` are **backend server IDs**;
+2. Keys under `server.list` in `config.yml` must exactly match those server IDs;
+3. Keys under `channels.channel-list` are **channel names**, a separate namespace from server IDs; names referenced in `server.list.<id>.channels` must exist under `channels.channel-list`.
 
 ```toml
 # velocity.toml
@@ -109,7 +109,7 @@ channels:
   - `message`: text, placeholders supported.
 
 > [!NOTE]
-> A server can belong to several channels. In that case `{channel}` shows the **first matching channel** in configuration order.
+> A server can belong to several channels. In that case `{channel}` shows **one of the matching channels** (the current implementation does not guarantee configuration order).
 > Two servers can communicate when they share any channel.
 
 ## Legacy configuration and migration
@@ -162,7 +162,7 @@ It reports:
 | State | Meaning | Action |
 |---|---|---|
 | `BOUND` | Declared and registered in Velocity | OK |
-| `UNBOUND` | Registered in Velocity but not declared | Add it to `server.list`, or ignore (raw ID) |
+| `UNBOUND` | Registered in Velocity but not declared | Add it to `server.list`, or ignore (raw ID or `[raw-id]` depending on `display-enable`) |
 | `PHANTOM` | Declared but not registered in Velocity | Check the ID and its case |
 
 Common notices:

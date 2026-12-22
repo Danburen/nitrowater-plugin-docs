@@ -96,7 +96,7 @@ welcome-broadcast:
 - `only-first-join`：
   - `false`：每次登录都发送；
   - `true`：只有当玩家在数据库中**第一次出现**时发送。
-- `message`：欢迎文本，支持玩家与服务器占位符。
+- `message`：欢迎文本，支持玩家占位符与 `{proxy}`、`{total_online}`。玩家登录时没有当前服务器上下文，`{server}`、`{channel}`、`{online}` 不会解析为具体服务器。
 
 > [!NOTE]
 > 这条消息虽然叫 `broadcast`，但实际只发送给**刚进入的玩家本人**，不会广播给全服。
@@ -112,8 +112,8 @@ welcome-broadcast:
 
 迁移会：
 
-- 把 `join-leave-broadcast` 的开关、前缀与消息合并到 `entry-broadcast.backend`；
-- 根据 `broadcast-in-channel` / `send-to-all-subServer` 推导 `scope`；
+- 把 `join-leave-broadcast` 的开关、前缀与消息合并到 `entry-broadcast.backend`，并把同样的消息模板写入 `entry-broadcast.channel`（启用与否由 `enable`、`broadcast-in-channel` 与 `send-to-all-subServer` 推导）；
+- `entry-broadcast.backend.scope` 在 `send-to-all-subServer: true` 时为 `proxy`，否则为 `server`；
 - 把 `join-leave-proxy-broadcast` 转到 `entry-broadcast.proxy`；
 - 删除旧的配置节。
 

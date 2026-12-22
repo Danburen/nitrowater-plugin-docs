@@ -9,20 +9,22 @@ On first start the plugin creates:
 
 ```text
 .
-├─ config.yml            # Main config
-├─ broadcast.yml         # Scheduled and entry broadcasts
-├─ message.yml           # Player-facing messages (customisable)
-├─ data.db.mv.db         # H2 player database (block list, chat toggle, ...)
+├─ config.yml            # Main config (config-version: 2.1.1, includes experimental remote section)
+├─ broadcast.yml         # Scheduled and entry broadcasts (config-version: 2.1.0)
+├─ message.yml           # Player-facing messages (config-version: 2.1.0)
+├─ data.db.mv.db         # H2 database (block list, chat toggle, bans, remote credentials, ...)
+├─ remote.key            # Local encryption key for remote credentials (auto-generated; keep private)
 └─ bak/                  # Backups created by update / migration
 ```
 
-Every maintainable config file carries:
+Every maintainable config file carries `config-version`, for example:
 
 ```yaml
-config-version: 2.1.0
+config-version: 2.1.1
 ```
 
 - It describes the file's schema version and is used to decide whether keys must be added or the structure migrated;
+- Each file's version is maintained independently (`config.yml` is currently `2.1.1`; `broadcast.yml` / `message.yml` are `2.1.0`);
 - You normally do **not** edit it by hand;
 - Bundled messages (`system-message/*.yml`) live inside the jar and are not generated on disk.
 
@@ -43,7 +45,7 @@ The report is per file:
 |---|---|
 | ADDED | Present in your file, absent from the template (usually custom content) |
 | REMOVED | Present in the template, absent from your file (`config update` adds it) |
-| CHANGED | Present in both with different values (usually your custom value; `update` will not overwrite it) |
+| CHANGED | Present in both with different values (usually your custom value; `update` will not overwrite it, except `config-version`, which tracks the template) |
 
 > [!TIP]
 > `diff` and `update` read the same on-disk file, so the REMOVED keys you see are exactly what `update` would add.
@@ -63,10 +65,10 @@ Behaviour:
 5. reload the file.
 
 > [!IMPORTANT]
-> `update` only adds keys; it does not restructure old layouts.
-> Structural changes such as `server-display.display` → `server.list` require `config migration`.
+> `config update` **runs any pending structural migration for that file first**, then adds missing keys, so it can migrate old layouts too.
+> Use `config migration` when you only want to preview or run migrations separately.
 
-If nothing is missing, it reports that no update is needed.
+If nothing is missing, it reports that no update is needed (if a pending migration ran, the file is still written and reloaded).
 
 ## Migrate old structures `config migration`
 
@@ -85,7 +87,7 @@ Options:
 
 - `--dry-run`: preview which files would change and from which version to which; **no writes**;
 - A dry run creates no backup; an actual migration backs up to `bak/` first;
-- Migrations only write target keys that do not exist yet, so already-migrated files are left untouched.
+- Migrations only write target keys that do not exist yet and remove converted legacy keys, so already-migrated files are left untouched.
 
 Recommended sequence:
 
@@ -107,23 +109,23 @@ Recommended sequence:
 | `/velochatx config reload config` | Reload the main config only |
 | `/velochatx config reload message` | Reload `message.yml` (and refresh bundled system messages) |
 | `/velochatx config reload broadcast` | Reload `broadcast.yml` only |
-| `/velochatx config reload all` | Reload every config file, but **do not** reschedule tasks |
+| `/velochatx config reload all` | Reload every config file (each file applies its own dynamic settings), without the full-reload hooks such as binding checks |
 
 > [!NOTE]
-> Values read once when a task is registered (such as `broadcast.interval` and `tab-list.interval`) require `/velochatx reload`;
-> `config reload` alone does not reschedule registered tasks.
+> `config reload` applies all dynamic settings in the target file: `config reload config` refreshes servers/channels/chat/tab list/remote platform and starts or stops the remote client; `config reload broadcast` reloads broadcasts and reschedules the timer with the new `interval` / `enable`; `config reload message` reloads message files.
+> Startup-only settings still need a restart, mainly `enable` (master plugin switch) and `locale` / `player-locale` (language resources).
 
 ## Startup notices
 
 At startup the plugin self-checks configuration and prints a summary:
 
-- **outdated version**: `config-version` is lower than the bundled one;
-- **missing keys**: present in the template but not in your file;
-- **pending migration**: a legacy structure with an available migration;
-- **config newer than the plugin**: the file comes from a newer version; downgrading is not recommended.
+- **missing keys**: present in the template but not in your file (always checked);
+- **pending migration**: a legacy structure with an available migration (always checked);
+- **outdated version**: `config-version` is lower than the bundled one (only compared and reported when `check-update.enable: true`);
+- **config newer than the plugin**: the file comes from a newer version, downgrading is not recommended (also requires `check-update.enable: true`).
 
 Each notice names the recommended command (`config update` or `config migration <file>`).
-These checks run regardless of `check-update.enable`.
+Missing-key and pending-migration checks are independent of `check-update.enable`; version comparison notices depend on that switch.
 
 ## Upgrading from 2.0 to 2.1
 
@@ -143,3 +145,13 @@ Things to watch during the upgrade:
 
 > [!TIP]
 > If a custom message stops appearing after migrating, run `/velochatx config diff message` to confirm the key still exists in the template.
+
+## Upgrading from 2.1.0 to 2.1.1
+
+`config.yml` adds the experimental `remote` section (disabled by default) and moves to `2.1.1`. This is a pure default-config addition and **needs no migration**; run:
+
+```text
+/velochatx config update config
+```
+
+to add the `remote` section, its comments and sync `config-version`. Read the [Privacy Policy](/en/privacy) before enabling; see [Main Configuration](/en/guide/config/main#remote-config) and [Remote Platform](/en/guide/remote).

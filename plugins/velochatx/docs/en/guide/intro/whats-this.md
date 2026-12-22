@@ -36,13 +36,19 @@ A server may belong to several channels. See [Cross-Server Chat and Channels](/e
 - `/vcmsg`: one-to-one cross-server private messages (console can send too);
 - `/mention`: notify a player, with an optional on-screen title and sound.
 
-### Player blocking
+### Player blocking and chat toggle
 
 `/vcx block` hides another player's chat, mentions and private messages. The list is stored in the database and survives restarts.
+
+Players can also toggle their own cross-server chat send/receive with `/vcx on` / `/vcx off`; the state is stored in the database.
 
 ### Banned word filtering
 
 Messages are checked before forwarding; matches are not forwarded and can be logged to the console.
+
+### Cross-server chat bans
+
+Administrators can use `/vcx ban <player> [duration]` to prevent a player from speaking in cross-server chat and `/vcx unban <player>` to remove the ban; `/vcx ban list` lists active bans. Banned players can still receive cross-server chat, and bans are stored in the database.
 
 ### Scheduled broadcasts
 
@@ -71,10 +77,14 @@ Takes over the player list, prefixes each name with its server, and unifies head
 
 Placeholders for servers, channels, online counts and player ping. See [Placeholder Reference](/en/reference/placeholder).
 
+### NitroWater remote platform (experimental)
+
+Optional connection to the NitroWater platform, disabled by default. It currently provides instance heartbeats, a command channel and a minimal read-only `status` query; enabling it means you agree to the [Privacy Policy](/en/privacy). Chat history viewing and AI configuration generation are not implemented yet; see [Roadmap](/en/roadmap).
+
 ### Config maintenance
 
 - `/vcx config diff`: compare with the bundled template;
-- `/vcx config update`: add new keys;
+- `/vcx config update`: add new keys (runs pending migrations first);
 - `/vcx config migration`: migrate legacy structures;
 - `/vcx reload`: reload and reschedule tasks.
 

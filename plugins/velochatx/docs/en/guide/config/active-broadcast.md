@@ -82,11 +82,11 @@ locale:
 ### Merge and precedence
 
 - Global and per-channel messages merge only when both `global.enable` and `locale.enable` are `true`.
-- A per-channel `prefix` **overrides** the global prefix for servers that match it.
+- A non-empty per-channel `prefix` **overrides** the global prefix for servers that match it; an empty per-channel `prefix` falls back to the global prefix.
 - When several groups match one server:
-  - the **last** matching group's `prefix` wins;
+  - the **last non-empty** per-channel `prefix` wins;
   - messages merge, and duplicates are kept once, so duplication does not increase the chance of appearing.
-- Groups with the same name: only the first is read.
+- Keep broadcast key names unique.
 
 > [!NOTE]
 > A server matched by both `server-list` and `channel-list` is not sent twice; messages are de-duplicated into one pool.

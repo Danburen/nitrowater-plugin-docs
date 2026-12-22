@@ -7,13 +7,13 @@
 
 > [!TIP]
 > 修改后可以用 `/vcx config reload config` 只重载主配置，或 `/vcx reload` 重载全部配置并重排定时任务。
-> 少数项（例如数据库、语言资源）仍建议重启生效。
+> 少数项（例如数据库、插件总开关、语言资源）仍建议重启生效。
 
 ## 基础开关
 
 ```yaml
 # 配置文件版本，检测更新/迁移时使用，通常不需要改动
-config-version: 2.1.0
+config-version: 2.1.1
 
 # 插件总开关：false 时插件整体不初始化（聊天、广播、命令全部不可用）
 enable: true
@@ -48,7 +48,7 @@ check-update:
   - 设为 `false` 时只在控制台提示有新版本。
 
 > [!TIP]
-> 配置文件的“缺失键 / 版本落后 / 待迁移”提示与这个开关无关，属于插件启动自检，始终会执行。
+> 此开关也控制启动时的配置版本对比（版本落后 / 配置来自更新版本提示）；缺失键与待迁移提示属于配置自检，关闭该开关也会提示。`config update` 不会被自动执行，需要手动运行。
 
 ## 聊天格式
 
@@ -75,7 +75,7 @@ chat-format: "{channel}{Group}{Server}{Prefix}{Player}{Suffix} §8:§r {Message}
 
 > [!TIP]
 > - 占位符**不区分大小写**，`{server}` 与 `{Server}` 等价。
-> - 大部分文本同时支持 `§` 与 `&` 颜色代码。
+> - 文本使用 `§` 颜色代码；LuckPerms 前缀/后缀中的 `&` 会自动转换为 `§`。
 > - 完整占位符列表见[占位符参考](/reference/placeholder)。
 
 ### 聊天文本转换模型
@@ -109,7 +109,7 @@ log-text:
 - `enable`：是否在控制台输出玩家的跨服聊天文本。
 - `convert`：
   - `true`：控制台按 ANSI 颜色显示，日志文件本身不包含颜色代码；
-  - `false`：不转换，避免少数终端出现乱码。
+  - `false`：不输出颜色，移除颜色代码与 ANSI 转义，适合不支持颜色的终端。
 - 该开关也影响插件其它控制台输出的颜色解析方式，修改后建议执行一次重载。
 
 > [!TIP]
@@ -121,21 +121,18 @@ log-text:
 # 服务端默认语言：zh / en
 locale: zh
 
-# global：所有玩家使用服务端语言的消息（message.yml 可自定义）
-# locale：按玩家客户端语言显示内置消息（不可自定义）
+# 预留配置项，保持默认即可
 player-locale: global
 ```
 
 - `locale`：插件消息、命令提示、广播等默认使用的语言。未填写时使用 JVM 默认语言。
-- `player-locale`：
-  - `global`：按服务端 `locale` 显示，使用 `message.yml` 中的自定义文本；
-  - `locale`：按玩家客户端语言显示插件内置文本，适合多语言玩家群体，但无法逐条自定义。
+- `player-locale`：预留配置项，当前版本暂未参与消息语言选择，保持默认 `global` 即可；修改后建议重启生效。
 
 消息文件说明：
 
 | 文件 | 是否生成到插件目录 | 作用 |
 |---|---|---|
-| `message.yml` | 是 | 提及、私聊、屏蔽、违禁词等玩家可见文本，可自由修改 |
+| `message.yml` | 是 | 提及、私聊、屏蔽、违禁词、封禁提示等玩家可见文本，可自由修改 |
 | `config.yml` | 是 | 主配置 |
 | `broadcast.yml` | 是 | 定时广播与进出广播 |
 | `system-message/*.yml` | 否（打包在 jar 内） | 命令帮助、状态输出、绑定诊断等管理员文本 |
@@ -196,7 +193,7 @@ tab-list:
 
     在线人数越多，刷新越慢，以降低性能开销。
 - `format`：每个玩家条目的格式，支持玩家与服务器占位符。
-- `header` / `footer`：Tab 顶部/底部文本，只支持服务器类占位符。
+- `header` / `footer`：Tab 顶部/底部文本，支持玩家与服务器占位符；上下文缺失时解析为空或 `0`。
   - **两项都必须填写**；任意一项为空时，header/footer 不会更新。
 
 > [!TIP]
@@ -221,3 +218,21 @@ ban-words:
 
 > [!WARNING]
 > 违禁词只处理跨服转发这一层。子服内部的聊天过滤请使用子服的聊天管理插件。
+
+## NitroWater 远程平台（实验性） {#remote-config}
+
+::: warning 实验性功能
+启用此功能即表示你同意[隐私协议](/privacy)。该功能默认关闭；关闭或未配置 API key 时不会发起任何出站请求。
+:::
+
+```yaml
+remote:
+  enable: false
+  endpoint: ""
+```
+
+- `enable`：是否启用 NitroWater 远程平台连接，默认 `false`。
+- `endpoint`：站点根地址，留空时使用内置默认地址 `https://nitrowater.site`；`/api/public/instance` 由插件自动拼接，不要填写完整接口路径。
+- API key 不要写在配置文件中：使用 `/velochatx remote set <密钥>` 设置（本地加密保存），或使用环境变量 `VCX_REMOTE_API_KEY`（优先且不落盘）。
+- 修改 `enable` 或 `endpoint` 后，执行 `/velochatx config reload config` 即可：关闭 `enable` 会立即停止出站连接，修改 `endpoint` 会在运行中重连；也可以使用 `/velochatx reload`。
+- 当前仅提供只读 `status` 查询，详见[远程平台](/guide/remote)与[隐私协议](/privacy)。

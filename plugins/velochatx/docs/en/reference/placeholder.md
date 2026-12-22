@@ -57,9 +57,10 @@ The channel name must match a key under `channels.channel-list`; a missing chann
 ## Context limits
 
 > [!IMPORTANT]
-> - Player placeholders only resolve in a **player context** (chat, private message, tab entry);
-> - Server placeholders only resolve in a **server context** (scheduled broadcast, tab header/footer);
-> - Scheduled broadcasts have no player, so do not use `{player}`, `{ping}` there.
+> - Player placeholders need a **player context**, e.g. chat, private messages, mentions, tab entries and tab header/footer;
+> - Server placeholders need a **server context**, e.g. chat, scheduled broadcasts, tab header/footer and entry broadcasts;
+> - Scheduled broadcasts have no player, so do not use `{player}`, `{ping}` there;
+> - `welcome-broadcast.message` is resolved at login without a current-server context: only player placeholders, `{proxy}` and `{total_online}` work; `{server}`, `{channel}` and `{online}` do not resolve to a specific server.
 
 ## Examples
 

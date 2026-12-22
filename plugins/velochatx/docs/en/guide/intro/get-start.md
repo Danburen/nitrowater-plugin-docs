@@ -9,7 +9,7 @@
 | [Velocity](https://docs.papermc.io/velocity/) | 3.3.0+ recommended |
 | Java | 17+ |
 | [LuckPerms for Velocity](https://luckperms.net/download) | 5.4+ recommended, for prefix/suffix/group and permissions |
-| [VeloChatX](https://github.com/Danburen/VeloChatX/releases) | 2.1.0+ recommended |
+| [VeloChatX](https://github.com/Danburen/VeloChatX/releases) | 2.1.1+ recommended |
 
 > [!NOTE]
 > LuckPerms is not required to start the plugin, but without it `{prefix}`, `{suffix}` and `{group}` cannot resolve, and you cannot grant permissions.
@@ -27,17 +27,19 @@ After the first 2.1 start:
 
 ```text
 plugins/VeloChatX/
-├─ config.yml          # Main config (chat, channels, tab list, banned words, update check)
+├─ config.yml          # Main config (chat, channels, tab list, banned words, update check, remote platform)
 ├─ broadcast.yml       # Scheduled + entry broadcasts
 ├─ message.yml         # Player-facing messages (customisable)
-├─ data.db.mv.db       # H2 player database (block list, chat toggle, ...)
+├─ data.db.mv.db       # H2 database (block list, chat toggle, bans, remote credentials, ...)
+├─ remote.key          # Local encryption key for remote credentials (auto-generated; keep private)
 └─ bak/                # Backups from config update / migration
 ```
 
 - `config.yml`: most features; see [Main Configuration](/en/guide/config/main) and [Cross-Server Chat and Channels](/en/guide/config/cross-server-chat).
 - `broadcast.yml`: see [Scheduled Broadcasts](/en/guide/config/active-broadcast) and [Player Entry/Exit Broadcasts](/en/guide/config/passive-broadcast).
-- `message.yml`: player-facing texts for mentions, private messages, blocking and banned words. **Never remove or rename keys**; values are editable.
-- `data.db.mv.db`: player data and block relationships. Deleting it loses every player's block list and chat toggle state.
+- `message.yml`: player-facing texts for mentions, private messages, blocking, banned words and bans. **Never remove or rename keys**; values are editable.
+- `data.db.mv.db`: player data, block relationships, chat toggles and bans; when the remote platform is enabled it also stores the encrypted API key and pending results. Deleting it loses all of this data.
+- `remote.key`: local key file used to encrypt/decrypt the remote API key. Keep it private and do not share it.
 - `bak/`: appears after an update/migration and holds the most recent backup of the replaced file.
 - `system-message/*.yml`: admin texts (command help, status, binding diagnostics) bundled inside the jar; not created on disk.
 
@@ -46,7 +48,7 @@ plugins/VeloChatX/
 
 ## First-time checklist
 
-1. **Align server IDs**: `velocity.toml` `[servers]`, `config.yml` `server.list`, and `channels.channel-list` (case-sensitive).
+1. **Align server IDs and channel names**: `velocity.toml` `[servers]` must match the `server.list` keys in `config.yml`; `server.list.<id>.channels` must reference channels that exist under `channels.channel-list` (all case-sensitive).
 2. **Set display names and channels**: see [Cross-Server Chat and Channels](/en/guide/config/cross-server-chat).
 3. **Choose global mode**: `channels.global: true` lets every server talk to every server; `false` restricts to shared channels.
 4. **Configure broadcasts**: scheduled broadcasts are enabled by default; adjust interval and messages in `broadcast.yml`.

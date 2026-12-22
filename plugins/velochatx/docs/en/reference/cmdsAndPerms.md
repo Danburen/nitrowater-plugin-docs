@@ -73,10 +73,31 @@ After `/vcx block <player>`:
 | `/vcx reload` | Reload all configs, reschedule tasks and re-check bindings | `velochatx.admin.reload` |
 | `/vcx config reload [config\|message\|broadcast\|all]` | Reload one config file | `velochatx.admin.config` |
 | `/vcx config diff [config\|message\|broadcast\|all]` | Read-only diff against the bundled template | `velochatx.admin.config` |
-| `/vcx config update [config\|message\|broadcast\|all]` | Add missing keys (keeps values/comments, backs up first) | `velochatx.admin.config` |
+| `/vcx config update [config\|message\|broadcast\|all]` | Add missing keys (keeps values/comments, backs up first; runs pending migrations first) | `velochatx.admin.config` |
 | `/vcx config migration [config\|message\|broadcast\|all] [--dry-run]` | Migrate legacy structures | `velochatx.admin.config` |
+| `/vcx remote <set <key>\|status\|connect\|disconnect>` | Manage the NitroWater remote platform connection (experimental; key never echoed) | `velochatx.admin.remote` |
+| `/vcx ban <player> [duration]` | Prevent a player from speaking in cross-server chat (omitted duration = permanent; units s/m/h/d/w/mo/y, combinable) | `velochatx.admin.ban` |
+| `/vcx ban list` | List players currently banned from cross-server chat | `velochatx.admin.ban` |
+| `/vcx unban <player>` | Remove a player's cross-server chat ban | `velochatx.admin.unban` |
 
 See [Config Maintenance and Upgrades](/en/guide/config/maintenance) for details.
+
+### Cross-server chat bans `/vcx ban` {#ban-commands}
+
+- `/vcx ban <player> [duration]`: omitting the duration creates a permanent ban; a bare number is parsed as seconds; units `s` / `m` / `h` / `d` / `w` / `mo` / `y` and compound values are supported (for example `100`, `30m`, `1d12h`).
+- The ban only stops the player from **speaking in public cross-server chat**; banned players can still receive cross-server chat and use private messages and mentions. Trying to speak shows `banned-message` / `banned-permanent-message` from `message.yml`.
+- `/vcx ban list` shows active bans and remaining time (`-` for permanent); expired bans expire automatically and are cleaned up.
+- `/vcx unban <player>` removes the ban.
+- Bans are stored in the `player_ban` table of `data.db` and survive restarts.
+
+### NitroWater remote platform (experimental) `/vcx remote` {#remote-commands}
+
+- `/vcx remote set <key>`: set the API key issued by NitroWater (`nw_` plus 43 base64url characters); it is stored encrypted locally and, if not already connected, the client immediately tries to connect. The instance UUID is preserved. The full key is never echoed in commands, logs or tab completion.
+- `/vcx remote status`: enable state, connection state, masked key, instance UUID, display name and queued result count.
+- `/vcx remote connect`: connect manually; requires `remote.enable: true` and a configured key.
+- `/vcx remote disconnect`: disconnect and stop all outbound requests.
+
+Enabling it means you agree to the [Privacy Policy](/en/privacy); see [Remote Platform](/en/guide/remote) for configuration and data details.
 
 ### In-game only
 
@@ -111,7 +132,10 @@ velochatx
    ├─ show-channel-info
    ├─ placeholder
    ├─ reload
-   └─ config
+   ├─ config
+   ├─ remote
+   ├─ ban
+   └─ unban
 ```
 
 Every subcommand uses **any-of** matching:
@@ -153,4 +177,4 @@ Use `/velochatx`, `/vcx`, `/vc` or `/chatx` followed by a valid subcommand.
 The subcommand exists but your source lacks the node. Check `velochatx.player` / `velochatx.admin` in LuckPerms.
 
 **Console says a command is in-game only?**
-`on/off/block/unblock/list/placeholder/mention` need a player; `vcmsg`, `status`, `show-channel-info`, `config` and `reload` work from the console.
+`on/off/block/unblock/list/placeholder/mention` need a player; `vcmsg`, `status`, `show-channel-info`, `config`, `reload`, `remote`, `ban` and `unban` work from the console.

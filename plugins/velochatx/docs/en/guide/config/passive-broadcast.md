@@ -96,7 +96,7 @@ welcome-broadcast:
 - `only-first-join`:
   - `false`: every login;
   - `true`: only when the player first appears in the database.
-- `message`: text, player and server placeholders supported.
+- `message`: text; supports player placeholders plus `{proxy}` and `{total_online}`. There is no current-server context at login, so `{server}`, `{channel}` and `{online}` do not resolve to a specific server.
 
 > [!NOTE]
 > Despite the name, this message is sent **only to the joining player**, not to the whole server.
@@ -112,8 +112,8 @@ welcome-broadcast:
 
 The migration:
 
-- merges the old server join/leave switches, prefixes and messages into `entry-broadcast.backend`;
-- derives `scope` from `broadcast-in-channel` / `send-to-all-subServer`;
+- merges the old server join/leave switches, prefixes and messages into `entry-broadcast.backend`, and copies the same message templates into `entry-broadcast.channel` (enabled based on `enable`, `broadcast-in-channel` and `send-to-all-subServer`);
+- sets `entry-broadcast.backend.scope` to `proxy` when `send-to-all-subServer: true`, otherwise `server`;
 - moves `join-leave-proxy-broadcast` to `entry-broadcast.proxy`;
 - removes the legacy sections.
 

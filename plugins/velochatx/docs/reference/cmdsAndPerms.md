@@ -73,10 +73,31 @@
 | `/vcx reload` | 重载全部配置，并重排定时任务、重新检查绑定 | `velochatx.admin.reload` |
 | `/vcx config reload [config\|message\|broadcast\|all]` | 只重载指定配置文件 | `velochatx.admin.config` |
 | `/vcx config diff [config\|message\|broadcast\|all]` | 只读查看与内置模板的差异 | `velochatx.admin.config` |
-| `/vcx config update [config\|message\|broadcast\|all]` | 补齐缺失键（保留自定义值/注释，写前备份） | `velochatx.admin.config` |
+| `/vcx config update [config\|message\|broadcast\|all]` | 补齐缺失键（保留自定义值/注释，写前备份；会先执行待应用迁移） | `velochatx.admin.config` |
 | `/vcx config migration [config\|message\|broadcast\|all] [--dry-run]` | 把旧结构迁移到当前结构 | `velochatx.admin.config` |
+| `/vcx remote <set <密钥>\|status\|connect\|disconnect>` | 管理 NitroWater 远程平台连接（实验性；密钥不会回显） | `velochatx.admin.remote` |
+| `/vcx ban <玩家> [时长]` | 禁止某位玩家在跨服聊天发言（省略时长则永久；单位 s/m/h/d/w/mo/y，可组合） | `velochatx.admin.ban` |
+| `/vcx ban list` | 列出当前被禁止跨服聊天发言的玩家 | `velochatx.admin.ban` |
+| `/vcx unban <玩家>` | 解除某位玩家的跨服聊天封禁 | `velochatx.admin.unban` |
 
 配置相关命令的细节见[配置维护与升级](/guide/config/maintenance)。
+
+### 跨服聊天封禁 `/vcx ban` {#ban-commands}
+
+- `/vcx ban <玩家> [时长]`：省略时长表示永久封禁；纯数字按秒解析；支持 `s` / `m` / `h` / `d` / `w` / `mo` / `y` 单位与组合（例如 `100`、`30m`、`1d12h`）。
+- 封禁只限制玩家在**公共跨服聊天中发言**；被禁止的玩家仍可接收跨服聊天，也可以使用私聊与提及。尝试发言时会收到 `message.yml` 中 `banned-message` / `banned-permanent-message` 的提示。
+- `/vcx ban list` 显示当前有效封禁与剩余时间（`-` 表示永久）；过期封禁会自动失效并清理。
+- `/vcx unban <玩家>` 解除封禁。
+- 封禁记录保存在 `data.db` 的 `player_ban` 表中，重启后仍然有效。
+
+### NitroWater 远程平台（实验性） `/vcx remote` {#remote-commands}
+
+- `/vcx remote set <密钥>`：设置 NitroWater 签发的 API key（格式 `nw_` 加 43 位 base64url 字符），本地加密保存；若当前尚未连接，会立即尝试连接。实例 UUID 保持不变，完整密钥不会在命令回显、日志或补全中出现。
+- `/vcx remote status`：显示启用状态、连接状态、脱敏密钥、实例 UUID、显示名与待发送结果数量。
+- `/vcx remote connect`：手动连接；要求 `remote.enable: true` 且已配置密钥。
+- `/vcx remote disconnect`：断开连接并停止所有出站请求。
+
+启用即表示同意[隐私协议](/privacy)，配置与数据说明见[远程平台](/guide/remote)。
 
 ### 仅游戏内执行
 
@@ -111,7 +132,10 @@ velochatx
    ├─ show-channel-info
    ├─ placeholder
    ├─ reload
-   └─ config
+   ├─ config
+   ├─ remote
+   ├─ ban
+   └─ unban
 ```
 
 每个子指令采用**任一满足**（any-of）的判定方式：
@@ -153,4 +177,4 @@ LuckPerms 授权示例：
 说明子指令存在但当前来源没有对应权限；先检查 LuckPerms 的 `velochatx.player` / `velochatx.admin`。
 
 **控制台执行玩家指令提示“此命令只能在游戏中使用”？**
-`on/off/block/unblock/list/placeholder/mention` 需要玩家身份；`vcmsg`、`status`、`show-channel-info`、`config`、`reload` 可以在控制台执行。
+`on/off/block/unblock/list/placeholder/mention` 需要玩家身份；`vcmsg`、`status`、`show-channel-info`、`config`、`reload`、`remote`、`ban`、`unban` 可以在控制台执行。

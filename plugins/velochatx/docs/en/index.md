@@ -19,13 +19,13 @@ hero:
 features:
   - icon: 🧰
     title: Multi-functional
-    details: Based on Velocity API, enables cross-server player chat with features like channel chat, broadcasts, cross-server private messages, banned word filtering, and player blocking
+    details: Based on Velocity API, enables cross-server chat with channels, private messages, mentions, scheduled and entry/exit broadcasts, word filtering, blocking, cross-server chat bans and a tab list
   - icon: ⛳
     title: Easy to Use
     details: Ready to use out of the box with minimal configuration, and you can disable any features you don't need
   - icon: 🧩
     title: Highly Customizable
-    details: Customize configurations for cross-server chat, zone channels, broadcasts, and various other features
+    details: Customize servers, channels, broadcasts, tab list, message texts and other features in detail
   - icon: 🎉
     title: Focused on Comprehensive Features
     details: You can directly contact the author to request new features or modifications to existing ones

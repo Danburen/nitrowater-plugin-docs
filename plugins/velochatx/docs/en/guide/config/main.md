@@ -7,13 +7,13 @@ The following options live in `config.yml`.
 
 > [!TIP]
 > After editing, run `/vcx config reload config` to reload only the main config, or `/vcx reload` to reload everything and reschedule tasks.
-> A few options (database, language resources) still require a restart.
+> A few options (database, master plugin switch, language resources) still require a restart.
 
 ## Basic switches
 
 ```yaml
 # Config schema version — used for update/migration checks; normally leave it alone
-config-version: 2.1.0
+config-version: 2.1.1
 
 # Master switch: when false the plugin does not initialise (chat, broadcasts, commands)
 enable: true
@@ -47,7 +47,7 @@ check-update:
   - When `false`, the console only prints a notice.
 
 > [!TIP]
-> Config "missing keys / outdated version / pending migration" notices are part of startup self-check and are independent of this switch.
+> This switch also controls the startup config-version comparison (outdated version / config from a newer version). Missing-key and pending-migration notices are part of config self-check and appear even when the switch is off. `config update` is never run automatically; you must run it manually.
 
 ## Chat format
 
@@ -74,7 +74,7 @@ Common placeholders:
 
 > [!TIP]
 > - Placeholders are **case-insensitive**: `{server}` and `{Server}` are equivalent.
-> - Most text supports both `§` and `&` colour codes.
+> - Text uses `§` colour codes; `&` codes in LuckPerms prefixes/suffixes are converted to `§` automatically.
 > - See the full list in [Placeholder Reference](/en/reference/placeholder).
 
 ### Chat text conversion
@@ -108,7 +108,7 @@ log-text:
 - `enable`: whether to print cross-server chat to the console.
 - `convert`:
   - `true`: render ANSI colours in the console; the log file itself stays free of colour codes;
-  - `false`: no conversion, avoiding garbled output in terminals that do not support it.
+  - `false`: no colours — strips colour codes and ANSI escapes, for terminals that do not support them.
 - This switch also affects how the plugin renders colour codes in other console output; reload after changing it.
 
 > [!TIP]
@@ -120,21 +120,18 @@ log-text:
 # Server default language: zh / en
 locale: zh
 
-# global: use server-language messages (customisable in message.yml)
-# locale: use built-in messages in each player's client language (not customisable)
+# Reserved setting; leave at the default
 player-locale: global
 ```
 
 - `locale`: default language for plugin messages and command feedback. Falls back to the JVM language when unset.
-- `player-locale`:
-  - `global`: use the server `locale`, including custom texts from `message.yml`;
-  - `locale`: use built-in texts in the player's client language — good for mixed-language player bases, but those texts cannot be customised.
+- `player-locale`: reserved setting that does not currently affect message language selection; keep `global` and restart after changing it if needed.
 
 Message files:
 
 | File | Generated on disk? | Purpose |
 |---|---|---|
-| `message.yml` | Yes | Player-facing texts: mention, private message, block, banned words |
+| `message.yml` | Yes | Player-facing texts: mention, private message, block, banned words, ban notices |
 | `config.yml` | Yes | Main config |
 | `broadcast.yml` | Yes | Scheduled and entry broadcasts |
 | `system-message/*.yml` | No (bundled in the jar) | Admin texts: command help, status output, binding diagnostics |
@@ -195,7 +192,7 @@ tab-list:
 
     More players means slower refreshes and lower overhead.
 - `format`: per-player entry format; supports player and server placeholders.
-- `header` / `footer`: tab list top/bottom text; server placeholders only.
+- `header` / `footer`: tab list top/bottom text; supports player and server placeholders (missing context resolves to empty or `0`).
   - **Both must be non-empty**; if either is blank, header/footer are not updated.
 
 > [!TIP]
@@ -220,3 +217,21 @@ ban-words:
 
 > [!WARNING]
 > This only covers cross-server forwarding. Use backend chat plugins for in-server filtering.
+
+## NitroWater remote platform (experimental) {#remote-config}
+
+::: warning Experimental feature
+Enabling this feature means you agree to the [Privacy Policy](/en/privacy). It is disabled by default; when disabled or without an API key, no outbound requests are made.
+:::
+
+```yaml
+remote:
+  enable: false
+  endpoint: ""
+```
+
+- `enable`: whether to enable the NitroWater remote platform connection, default `false`.
+- `endpoint`: site root; blank uses the built-in default `https://nitrowater.site`. The plugin appends `/api/public/instance` automatically; do not paste the full endpoint path.
+- Never put the API key in `config.yml`: set it with `/velochatx remote set <key>` (stored encrypted locally), or use the `VCX_REMOTE_API_KEY` environment variable (takes precedence, never written to disk).
+- After changing `enable` or `endpoint`, `/velochatx config reload config` is enough: disabling `enable` immediately stops outbound traffic and changing `endpoint` reconnects in place; `/velochatx reload` works too.
+- Currently only a read-only `status` query is exposed; see [Remote Platform](/en/guide/remote) and [Privacy Policy](/en/privacy).
