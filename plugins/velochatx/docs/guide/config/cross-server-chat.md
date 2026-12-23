@@ -1,6 +1,6 @@
 # 跨服聊天与频道配置
 
-本页介绍如何把 Velocity 的后端服务器接入 VeloChatX，以及如何用频道（channel）把玩家分组。
+本页介绍如何把 Velocity / BungeeCord 的后端服务器接入 VeloChatX，以及如何用频道（channel）把玩家分组。两个平台使用相同的 `config.yml` 结构。
 
 涉及 `config.yml` 中的两个部分：
 
@@ -13,17 +13,21 @@
 
 在开始配置前，请先确认下列名称的对应关系（**区分大小写**）：
 
-1. `velocity.toml` 中 `[servers]` 的键是**后端服务器 ID**；
-2. `config.yml` 中 `server.list` 下的键必须与第 1 项的服务器 ID 完全一致；
+1. 代理端注册的**后端服务器 ID** 是服务器名称的唯一来源：
+   - Velocity：`velocity.toml` 中 `[servers]` 的键；
+   - BungeeCord：代理端 `config.yml` 中 `servers` 段的键；
+2. 插件 `config.yml` 中 `server.list` 下的键必须与第 1 项的服务器 ID 完全一致；
 3. `channels.channel-list` 下的键是**频道名**，与服务器 ID 是两套命名，不要混用；`server.list.<id>.channels` 中引用的频道名必须存在于 `channels.channel-list`。
 
 ```toml
-# velocity.toml
+# velocity.toml（Velocity）
 [servers]
 lobby = "127.0.0.1:25565"
 server1 = "127.0.0.1:25566"
 server2 = "127.0.0.1:25567"
 ```
+
+BungeeCord 只需在代理端 `config.yml` 的 `servers` 中声明相同的服务器 ID（如 `lobby`、`server1`），插件侧的 `server.list` 写法完全一致。
 
 ## 服务器显示名与绑定
 
@@ -63,8 +67,8 @@ server:
 > `list.<id>.channels` 里的频道名必须存在于 `channels.channel-list` 中；不存在的频道名会被忽略，`{channel}` 也会为空。
 
 > [!WARNING]
-> `server.list` 的键必须与 `velocity.toml` 的 `[servers]` 键完全一致。
-> 写错大小写会变成“声明了但 Velocity 中不存在”的 `PHANTOM` 服务器，永远不会匹配到真实后端。
+> `server.list` 的键必须与代理端注册的服务器 ID 完全一致（Velocity 为 `velocity.toml` 的 `[servers]`，BungeeCord 为代理端 `config.yml` 的 `servers`）。
+> 写错大小写会变成“声明了但代理端不存在”的 `PHANTOM` 服务器，永远不会匹配到真实后端。
 
 ### 未声明的服务器会怎样
 
@@ -148,7 +152,7 @@ channels:
 
 ## 启动检查与 `/vcx status`
 
-插件启动时会检查服务器绑定、频道成员和 Velocity 的注册情况，并在控制台输出问题。管理员也可以随时执行：
+插件启动时会检查服务器绑定、频道成员和代理端的实际注册情况，并在控制台输出问题。管理员也可以随时执行：
 
 ```text
 /velochatx status
@@ -156,16 +160,16 @@ channels:
 
 输出包含：
 
-- 已声明的服务器数量、Velocity 已注册/未注册数量；
+- 已声明的服务器数量、代理端已注册/未注册数量；
 - 频道数量；
 - 广播消息数量（全局 / 分区）；
 - 每个服务器的绑定状态：
 
 | 状态 | 含义 | 处理建议 |
 |---|---|---|
-| `BOUND` | 配置中声明了，且 Velocity 中存在 | 正常 |
-| `UNBOUND` | Velocity 中存在，但配置中没有声明 | 补充 `server.list`，或忽略（按 `display-enable` 显示原始 ID 或 `[原始 ID]`） |
-| `PHANTOM` | 配置中声明了，但 Velocity 中不存在 | 检查 ID 拼写与大小写 |
+| `BOUND` | 配置中声明了，且代理端中存在 | 正常 |
+| `UNBOUND` | 代理端中存在，但配置中没有声明 | 补充 `server.list`，或忽略（按 `display-enable` 显示原始 ID 或 `[原始 ID]`） |
+| `PHANTOM` | 配置中声明了，但代理端中不存在 | 检查 ID 拼写与大小写 |
 
 常见提示与含义：
 

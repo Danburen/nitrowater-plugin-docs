@@ -1,7 +1,10 @@
 # Config Maintenance and Upgrades
 
-This page covers versions, backups, diffs, key supplementation and structural migrations for `config.yml`, `broadcast.yml` and `message.yml`.
+This page covers versions, backups, diffs, key supplementation, comment supplementation and structural migrations for `config.yml`, `broadcast.yml` and `message.yml`.
 These features keep an existing server's configuration usable after a plugin upgrade without manual template comparison.
+
+> [!NOTE]
+> This documentation corresponds to VeloChatX 3.0.0. Config schema versions are independent of the plugin version: `config.yml` is currently `2.1.1`, and `broadcast.yml` / `message.yml` are `2.1.0`.
 
 ## Files and versions
 
@@ -49,6 +52,8 @@ The report is per file:
 
 > [!TIP]
 > `diff` and `update` read the same on-disk file, so the REMOVED keys you see are exactly what `update` would add.
+>
+> `diff` only compares keys and values, not comments; missing comments are handled by `config update`.
 
 ## Add missing keys `config update`
 
@@ -61,14 +66,15 @@ Behaviour:
 1. run any pending **structural migration** for that file first;
 2. add keys that exist in the template but not in your file;
 3. keep your values, comments and key order;
-4. back up the original to `bak/<file>.bak` (overwrites the previous backup);
-5. reload the file.
+4. fill in missing template comments (leading and inline); existing comments are never replaced or removed;
+5. back up the original to `bak/<file>.bak` (overwrites the previous backup);
+6. reload the file.
 
 > [!IMPORTANT]
 > `config update` **runs any pending structural migration for that file first**, then adds missing keys, so it can migrate old layouts too.
 > Use `config migration` when you only want to preview or run migrations separately.
 
-If nothing is missing, it reports that no update is needed (if a pending migration ran, the file is still written and reloaded).
+If no keys or comments are missing, it reports that no update is needed (if a pending migration ran or only comments were supplemented, the file is still written, backed up and reloaded).
 
 ## Migrate old structures `config migration`
 
@@ -146,12 +152,21 @@ Things to watch during the upgrade:
 > [!TIP]
 > If a custom message stops appearing after migrating, run `/velochatx config diff message` to confirm the key still exists in the template.
 
-## Upgrading from 2.1.0 to 2.1.1
+## Upgrading from 2.1.x to 3.0.0
 
-`config.yml` adds the experimental `remote` section (disabled by default) and moves to `2.1.1`. This is a pure default-config addition and **needs no migration**; run:
+3.0.0 supports both Velocity and BungeeCord, and adds cross-server chat bans, `/vcx me`, comment supplementation and related features. Database migration `V003` automatically creates the remote-platform and ban tables on startup; no manual database work is needed. Existing 2.1.x configuration can be kept as-is without a structural migration.
+
+When upgrading from 2.1.0, `config.yml` also gains the experimental `remote` section (disabled by default) and moves to schema version `2.1.1`. This is a pure default-config addition and **needs no migration**; run:
 
 ```text
 /velochatx config update config
 ```
 
-to add the `remote` section, its comments and sync `config-version`. Read the [Privacy Policy](/en/privacy) before enabling; see [Main Configuration](/en/guide/config/main#remote-config) and [Remote Platform](/en/guide/remote).
+to add the `remote` section, missing comments and sync `config-version`. Read the [Privacy Policy](/en/privacy) before enabling; see [Main Configuration](/en/guide/config/main#remote-config) and [Remote Platform](/en/guide/remote).
+
+After upgrading:
+
+1. On BungeeCord, place the same jar in BungeeCord's `plugins/` directory and review [Platform Support](/en/guide/intro/platforms) for known differences;
+2. Run `/velochatx config diff all` to inspect config differences, then `/velochatx config update all` if needed;
+3. Run `/velochatx status` to verify server bindings and channels;
+4. Verify the new commands with `/vcx me` and `/vcx ban list`.

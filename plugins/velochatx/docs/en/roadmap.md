@@ -4,10 +4,9 @@ This page lists planned directions for VeloChatX. Plans may change with releases
 
 | Direction | Status | Notes |
 |---|---|---|
-| NitroWater remote platform (experimental) | Base available | Instance entry, heartbeat, SSE command channel and read-only `status` query are available; disabled by default. See [Remote Platform](/en/guide/remote) and [Privacy Policy](/en/privacy) |
+| Velocity / BungeeCord support | Available (3.0.0) | One jar supports both proxies with the same config and domain logic; see [Platform Support](/en/guide/intro/platforms) for differences |
+| NitroWater remote platform (experimental) | Base available | Instance entry, heartbeat, SSE command channel, explicit read-only `status` capability and local result queue are available; disabled by default. See [Remote Platform](/en/guide/remote) and [Privacy Policy](/en/privacy) |
 | AI configuration generation | Planned | Planned to build on the remote platform's command channel; **not implemented yet**. The privacy policy will be reviewed and updated before it ships |
-| Chat history viewing | To be evaluated | To be designed later; **not implemented and chat history is never uploaded today** |
-| Statistics dashboard | Not planned for now | The current remote feature does not provide a statistics dashboard |
 
 ## Notes
 

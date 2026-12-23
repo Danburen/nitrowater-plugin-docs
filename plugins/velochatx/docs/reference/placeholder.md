@@ -95,3 +95,14 @@ entry-broadcast:
   backend:
     join-message: "§a(+)§r{Prefix}{Player}{Suffix} 加入了 {channel}{Server}"
 ```
+
+### 玩家消息
+
+```yaml
+# message.yml
+mention-receive-message: "{Server}{Group}{Prefix}{Player}{Suffix} §6提及了你!"
+msg-receive-message: "[§c私聊§r] {Server}{Group}{Prefix}{Player}{Suffix} §7->§r §2你 §8:§r {Message}"
+```
+
+> [!NOTE]
+> `{...}` / `%...%` 是占位符语法；`message.yml` 中少数消息还包含 Java 格式化参数 `%s`（例如 `fail-find-player-message`、`banned-message`），它由插件填入目标玩家名或剩余时长，不要与占位符混淆。详见[消息与本地化](/guide/config/messages)。

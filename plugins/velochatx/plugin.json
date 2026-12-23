@@ -1,8 +1,8 @@
 {
   "id": "velochatx",
   "name": "VeloChatX",
-  "description": "Velocity 跨服聊天插件：跨服聊天、频道、私聊、提及、广播、违禁词过滤、屏蔽、封禁与 Tab 列表。",
-  "descriptionEn": "A versatile Velocity cross-server chat plugin with channels, private messages, mentions, broadcasts, word filtering, blocking, bans and a tab list.",
+  "description": "Velocity / BungeeCord 跨服聊天插件：跨服聊天、频道、私聊、提及、广播、违禁词过滤、屏蔽、跨服聊天封禁与 Tab 列表。",
+  "descriptionEn": "A versatile Velocity / BungeeCord cross-server chat plugin with channels, private messages, mentions, broadcasts, word filtering, blocking, cross-server chat bans and a tab list.",
   "repo": "https://github.com/Danburen/VeloChatX",
   "status": "stable",
   "order": 10,

@@ -76,7 +76,7 @@ locale:
 - `enable`: whether per-channel broadcasts are active.
 - `broadcast-list`: a set of broadcast groups; the keys (`example`, `example2`) are just identifiers.
 - `channel-list`: channels covered by this group — every server in those channels receives it.
-- `server-list`: extra server IDs covered by this group (must match `velocity.toml` / `server.list`); may be empty.
+- `server-list`: extra server IDs covered by this group (must match the proxy's registered IDs / `server.list`; Velocity uses `[servers]` in `velocity.toml`, BungeeCord uses `servers` in the proxy's `config.yml`); may be empty.
 - `prefix`: prefix for this group.
 
 ### Merge and precedence

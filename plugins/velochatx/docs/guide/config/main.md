@@ -9,6 +9,21 @@
 > 修改后可以用 `/vcx config reload config` 只重载主配置，或 `/vcx reload` 重载全部配置并重排定时任务。
 > 少数项（例如数据库、插件总开关、语言资源）仍建议重启生效。
 
+## 配置速览
+
+| 配置节 | 作用 | 详细说明 |
+|---|---|---|
+| `server` / `channels` | 服务器显示名、频道成员与频道元数据 | [跨服聊天与频道配置](/guide/config/cross-server-chat) |
+| `chat-format` / `chat-format-model` | 跨服聊天格式与文本转换 | 本页[聊天格式](#聊天格式) |
+| `log-text` | 代理端控制台聊天输出 | 本页[终端聊天输出](#终端聊天输出) |
+| `locale` / `player-locale` | 默认语言与玩家消息语言（预留） | 本页[语言与玩家消息](#语言与玩家消息) |
+| `mention-show-title` | 提及时的屏幕标题与音效 | 本页[提及标题](#mention-config) |
+| `tab-list` | Tab 列表条目与 header/footer | 本页[Tab 列表](#tab-列表) |
+| `ban-words` | 跨服违禁词过滤 | 本页[违禁词屏蔽](#违禁词屏蔽) |
+| `remote` | NitroWater 远程平台连接（实验性） | 本页[远程平台配置](#remote-config) / [远程平台](/guide/remote) |
+
+广播与玩家进出消息在 `broadcast.yml` 中配置，见[定时广播配置](/guide/config/active-broadcast)与[玩家进出广播配置](/guide/config/passive-broadcast)；玩家可见文本在 `message.yml` 中配置，见[消息与本地化](/guide/config/messages)。
+
 ## 基础开关
 
 ```yaml
@@ -24,7 +39,7 @@ crossing-chat-enable: true
 ```
 
 - `config-version`：配置文件的结构版本，由插件读取。升级插件后如果发现缺失键或结构变化，启动时会提示使用 `config update` / `config migration`，详见[配置维护与升级](/guide/config/maintenance)。
-- `enable`：控制**整个插件**是否启用。它不会阻止插件被 Velocity 加载，但插件不会注册命令、不会处理聊天和广播。
+- `enable`：控制**整个插件**是否启用。它不会阻止插件被代理端加载，但插件不会注册命令、不会处理聊天和广播。
 - `debug`：输出更详细的调试日志，用于排查配置或绑定问题。
 - `crossing-chat-enable`：只控制**跨服聊天的转发**。关闭后：
   - 玩家消息不会再发送到其他服务器；
@@ -94,10 +109,12 @@ chat-format-model: "none"
 
 > [!TIP]
 > 不确定选哪个时，使用 `legacy`。`mini-message` 依赖客户端/服务端对标签的解析能力，配置错误会原样显示标签文本。
+>
+> BungeeCord 端仅支持 `none` / `legacy`，不会解析 MiniMessage；完整平台差异见[平台支持与适配说明](/guide/intro/platforms)。
 
 ## 终端聊天输出
 
-Velocity 默认不会记录后端服务器的聊天。若希望在代理端统一看到聊天日志，可开启：
+代理端默认不会记录后端服务器的聊天。若希望在代理端统一看到聊天日志，可开启：
 
 ```yaml
 log-text:
@@ -111,6 +128,9 @@ log-text:
   - `true`：控制台按 ANSI 颜色显示，日志文件本身不包含颜色代码；
   - `false`：不输出颜色，移除颜色代码与 ANSI 转义，适合不支持颜色的终端。
 - 该开关也影响插件其它控制台输出的颜色解析方式，修改后建议执行一次重载。
+
+> [!NOTE]
+> 启动 banner 通过平台控制台发送器输出，不经过插件 logger，因此不会带插件日志前缀；其它日志仍走平台 logger。banner 的颜色遵循日志服务当前的颜色解析状态。
 
 > [!TIP]
 > 在线人数很多时，终端输出会占用一定 I/O；如果不需要统一日志，可以关闭 `enable`。
@@ -138,7 +158,7 @@ player-locale: global
 | `system-message/*.yml` | 否（打包在 jar 内） | 命令帮助、状态输出、绑定诊断等管理员文本 |
 
 > [!NOTE]
-> `message.yml` 中的所有键都不能删除或改名，否则对应消息会缺失；值可以自由修改。
+> `message.yml` 中的所有键都不能删除或改名，否则对应消息会缺失；值可以自由修改。消息键、占位符与格式说明见[消息与本地化](/guide/config/messages)。
 
 ## 提及标题 {#mention-config}
 
@@ -160,7 +180,7 @@ mention-show-title:
 
 > [!TIP]
 > 时间单位为**秒**，支持整数；非整数会自动四舍五入。
-> 提及还会播放一次提示音（`minecraft:block.note_block.pling`）。
+> 提及还会播放一次提示音（`minecraft:block.note_block.pling`）；BungeeCord 端受平台 API 限制不会播放提示音。
 > 主标题与副标题的文本在 `message.yml` 的 `mention-title-show-main` / `mention-title-show-sub` 中修改。
 
 ## Tab 列表
@@ -199,6 +219,8 @@ tab-list:
 > [!TIP]
 > 在线人数较多时建议调大 `interval`，或把 `refresh-ratio` 调大以进一步降频。
 > 玩家进出服务器时，条目与 header/footer 会立即刷新，不必等待下一个周期。
+>
+> BungeeCord 端仅支持 header/footer：`format` 中的玩家条目前缀不会生效，条目的增删与改名会被忽略；`header` / `footer` 仍会按刷新策略更新。
 
 ## 违禁词屏蔽
 
@@ -232,7 +254,7 @@ remote:
 ```
 
 - `enable`：是否启用 NitroWater 远程平台连接，默认 `false`。
-- `endpoint`：站点根地址，留空时使用内置默认地址 `https://nitrowater.site`；`/api/public/instance` 由插件自动拼接，不要填写完整接口路径。
+- `endpoint`：站点根地址，留空时使用内置默认地址 `https://nitrowater.site`；`/api/public/instance` 由插件自动拼接，请填写站点根地址，不要手动拼接接口路径（旧配置中已包含完整 `/api/public/instance` 路径时仍会兼容识别）。
 - API key 不要写在配置文件中：使用 `/velochatx remote set <密钥>` 设置（本地加密保存），或使用环境变量 `VCX_REMOTE_API_KEY`（优先且不落盘）。
 - 修改 `enable` 或 `endpoint` 后，执行 `/velochatx config reload config` 即可：关闭 `enable` 会立即停止出站连接，修改 `endpoint` 会在运行中重连；也可以使用 `/velochatx reload`。
 - 当前仅提供只读 `status` 查询，详见[远程平台](/guide/remote)与[隐私协议](/privacy)。

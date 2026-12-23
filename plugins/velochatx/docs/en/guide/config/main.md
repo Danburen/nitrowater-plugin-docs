@@ -9,6 +9,21 @@ The following options live in `config.yml`.
 > After editing, run `/vcx config reload config` to reload only the main config, or `/vcx reload` to reload everything and reschedule tasks.
 > A few options (database, master plugin switch, language resources) still require a restart.
 
+## Config Overview
+
+| Section | Purpose | Details |
+|---|---|---|
+| `server` / `channels` | Server display names, channel membership and metadata | [Cross-Server Chat and Channels](/en/guide/config/cross-server-chat) |
+| `chat-format` / `chat-format-model` | Cross-server format and text conversion | [Chat format](#chat-format) below |
+| `log-text` | Proxy console chat output | [Console chat output](#console-chat-output) below |
+| `locale` / `player-locale` | Default language and player message locale (reserved) | [Language and player messages](#language-and-player-messages) below |
+| `mention-show-title` | Mention title and sound | [Mention titles](#mention-config) below |
+| `tab-list` | Tab list entries and header/footer | [Tab list](#tab-list) below |
+| `ban-words` | Cross-server word filter | [Banned words](#banned-words) below |
+| `remote` | NitroWater remote platform connection (experimental) | [Remote config](#remote-config) / [Remote Platform](/en/guide/remote) |
+
+Broadcasts and entry/exit messages live in `broadcast.yml`; see [Scheduled Broadcasts](/en/guide/config/active-broadcast) and [Player Entry/Exit Broadcasts](/en/guide/config/passive-broadcast). Player-facing texts live in `message.yml`; see [Messages and Localization](/en/guide/config/messages).
+
 ## Basic switches
 
 ```yaml
@@ -23,7 +38,7 @@ debug: false
 crossing-chat-enable: true
 ```
 
-- `enable`: controls the **whole plugin**. The plugin is still loaded by Velocity, but it registers no commands and handles no chat or broadcasts.
+- `enable`: controls the **whole plugin**. The plugin is still loaded by the proxy, but it registers no commands and handles no chat or broadcasts.
 - `debug`: emits verbose debug logs.
 - `crossing-chat-enable`: only controls **cross-server forwarding**. When disabled:
   - messages are no longer sent to other servers;
@@ -93,10 +108,12 @@ Controls how text is converted before being forwarded:
 
 > [!TIP]
 > If unsure, use `legacy`. `mini-message` depends on tag support; invalid tags are shown literally.
+>
+> On BungeeCord only `none` / `legacy` are supported; MiniMessage is not parsed. See [Platform Support](/en/guide/intro/platforms) for the full comparison.
 
 ## Console chat output
 
-Velocity does not log backend chat by default. To unify chat logs on the proxy:
+The proxy does not log backend chat by default. To unify chat logs on the proxy:
 
 ```yaml
 log-text:
@@ -110,6 +127,9 @@ log-text:
   - `true`: render ANSI colours in the console; the log file itself stays free of colour codes;
   - `false`: no colours — strips colour codes and ANSI escapes, for terminals that do not support them.
 - This switch also affects how the plugin renders colour codes in other console output; reload after changing it.
+
+> [!NOTE]
+> The startup banner is sent through the platform console sender instead of the plugin logger, so it does not carry the plugin logger prefix; other log lines still go through the platform logger. Banner colours follow the logger service's current colour gate.
 
 > [!TIP]
 > With many players, console output costs I/O. Disable `enable` if you do not need unified logs.
@@ -137,7 +157,7 @@ Message files:
 | `system-message/*.yml` | No (bundled in the jar) | Admin texts: command help, status output, binding diagnostics |
 
 > [!NOTE]
-> Keys in `message.yml` must not be removed or renamed; values are free to edit.
+> Keys in `message.yml` must not be removed or renamed; values are free to edit. See [Messages and Localization](/en/guide/config/messages) for key, placeholder and format details.
 
 ## Mention titles {#mention-config}
 
@@ -159,7 +179,7 @@ When a player uses `/mention`, the target sees a title in the centre of the scre
 
 > [!TIP]
 > Durations are in **seconds** and accept integers; non-integers are rounded.
-> A sound (`minecraft:block.note_block.pling`) is also played.
+> A sound (`minecraft:block.note_block.pling`) is also played; BungeeCord does not play sounds because of platform API limits.
 > Main/sub title texts are `mention-title-show-main` / `mention-title-show-sub` in `message.yml`.
 
 ## Tab list
@@ -198,6 +218,8 @@ tab-list:
 > [!TIP]
 > With many players, increase `interval`, or increase `refresh-ratio` to reduce frequency further.
 > Entries and header/footer refresh immediately when players join or leave.
+>
+> On BungeeCord only header/footer are supported: the per-entry `format` prefix has no effect and entry add/remove/rename are ignored, while `header` / `footer` still refresh on the configured schedule.
 
 ## Banned words
 
@@ -231,7 +253,7 @@ remote:
 ```
 
 - `enable`: whether to enable the NitroWater remote platform connection, default `false`.
-- `endpoint`: site root; blank uses the built-in default `https://nitrowater.site`. The plugin appends `/api/public/instance` automatically; do not paste the full endpoint path.
+- `endpoint`: site root; blank uses the built-in default `https://nitrowater.site`. The plugin appends `/api/public/instance` automatically, so enter the site root rather than the full API path (legacy values that already end with `/api/public/instance` are still accepted).
 - Never put the API key in `config.yml`: set it with `/velochatx remote set <key>` (stored encrypted locally), or use the `VCX_REMOTE_API_KEY` environment variable (takes precedence, never written to disk).
 - After changing `enable` or `endpoint`, `/velochatx config reload config` is enough: disabling `enable` immediately stops outbound traffic and changing `endpoint` reconnects in place; `/velochatx reload` works too.
 - Currently only a read-only `status` query is exposed; see [Remote Platform](/en/guide/remote) and [Privacy Policy](/en/privacy).

@@ -1,6 +1,6 @@
 # Cross-Server Chat and Channels
 
-This page explains how to connect Velocity backends to VeloChatX and how to group players with channels.
+This page explains how to connect Velocity / BungeeCord backends to VeloChatX and how to group players with channels. Both proxies use the same `config.yml` structure.
 
 Two sections in `config.yml` are involved:
 
@@ -13,17 +13,21 @@ Two sections in `config.yml` are involved:
 
 Before configuring, check how these names relate (**case-sensitive**):
 
-1. Keys under `[servers]` in `velocity.toml` are **backend server IDs**;
-2. Keys under `server.list` in `config.yml` must exactly match those server IDs;
+1. The **backend server IDs** registered by the proxy are the single source of server names:
+   - Velocity: keys under `[servers]` in `velocity.toml`;
+   - BungeeCord: keys under `servers` in the proxy's `config.yml`;
+2. Keys under `server.list` in the plugin's `config.yml` must exactly match those server IDs;
 3. Keys under `channels.channel-list` are **channel names**, a separate namespace from server IDs; names referenced in `server.list.<id>.channels` must exist under `channels.channel-list`.
 
 ```toml
-# velocity.toml
+# velocity.toml (Velocity)
 [servers]
 lobby = "127.0.0.1:25565"
 server1 = "127.0.0.1:25566"
 server2 = "127.0.0.1:25567"
 ```
+
+On BungeeCord, declare the same server IDs under `servers` in the proxy's `config.yml`; the plugin-side `server.list` layout is identical.
 
 ## Server display names and bindings
 
@@ -61,7 +65,7 @@ server:
 > Channel names in `list.<id>.channels` must exist under `channels.channel-list`; unknown names are ignored and `{channel}` stays empty.
 
 > [!WARNING]
-> Keys under `server.list` must match `[servers]` in `velocity.toml` exactly.
+> Keys under `server.list` must match the server IDs registered by the proxy exactly (Velocity: `[servers]` in `velocity.toml`; BungeeCord: `servers` in the proxy's `config.yml`).
 > A wrong case produces a `PHANTOM` server that can never match a real backend.
 
 ### Undeclared servers
@@ -146,7 +150,7 @@ channels:
 
 ## Startup checks and `/vcx status`
 
-At startup the plugin checks bindings, channel membership and Velocity registrations, and prints problems. Admins can run:
+At startup the plugin checks bindings, channel membership and the proxy's actual registrations, and prints problems. Admins can run:
 
 ```text
 /velochatx status
@@ -154,16 +158,16 @@ At startup the plugin checks bindings, channel membership and Velocity registrat
 
 It reports:
 
-- declared servers vs. Velocity-registered / unregistered;
+- declared servers vs. proxy-registered / unregistered;
 - channel count;
 - broadcast message count (global / per-channel);
 - binding state per server:
 
 | State | Meaning | Action |
 |---|---|---|
-| `BOUND` | Declared and registered in Velocity | OK |
-| `UNBOUND` | Registered in Velocity but not declared | Add it to `server.list`, or ignore (raw ID or `[raw-id]` depending on `display-enable`) |
-| `PHANTOM` | Declared but not registered in Velocity | Check the ID and its case |
+| `BOUND` | Declared and registered in the proxy | OK |
+| `UNBOUND` | Registered in the proxy but not declared | Add it to `server.list`, or ignore (raw ID or `[raw-id]` depending on `display-enable`) |
+| `PHANTOM` | Declared but not registered in the proxy | Check the ID and its case |
 
 Common notices:
 

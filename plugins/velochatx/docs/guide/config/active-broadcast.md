@@ -77,7 +77,7 @@ locale:
 - `enable`：是否启用分区广播。
 - `broadcast-list`：每组分区广播的集合，键名（`example`、`example2`）只是标识。
 - `channel-list`：该组广播覆盖的频道，频道内的所有服务器都会收到。
-- `server-list`：该组广播额外覆盖的服务器 ID（与 `velocity.toml` / `server.list` 一致），可留空。
+- `server-list`：该组广播额外覆盖的服务器 ID（与代理端注册的服务器 ID / `server.list` 一致；Velocity 对应 `velocity.toml` 的 `[servers]`，BungeeCord 对应代理端 `config.yml` 的 `servers`），可留空。
 - `prefix`：该组广播的前缀。
 
 ### 合并与优先级

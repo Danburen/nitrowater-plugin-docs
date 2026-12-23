@@ -1,21 +1,36 @@
 # 什么是 VeloChatX
 
-VeloChatX 是一款适用于 Minecraft **Velocity 代理端**的多功能跨服聊天插件，负责把各后端服务器的聊天、提及、私聊与广播连接起来。
+VeloChatX 是一款适用于 Minecraft **Velocity / BungeeCord 代理端**的多功能跨服聊天插件，负责把各后端服务器的聊天、提及、私聊与广播连接起来。
 
 > 想直接上手？前往[快速开始](/guide/intro/get-start)。
 
 ## 设计特点
 
 - **稳定**：配置缺键时使用默认值，不因单个配置项缺失导致插件无法启动；
-- **轻量**：基于自研 WaterAPI、Velocity API、LuckPerms API 与 H2 数据库，不引入额外大型依赖；
+- **轻量**：基于自研 WaterAPI、Velocity / BungeeCord API、LuckPerms API 与 H2 数据库，不引入额外大型依赖；
 - **可诊断**：启动时自检服务器绑定、频道成员与配置版本，并提供 `/vcx status` 查看明细；
-- **可维护**：内置配置差异查看、缺失键补齐与旧结构迁移，升级不必手工对照模板。
+- **可维护**：内置配置差异查看、缺失键与注释补齐、旧结构迁移，升级不必手工对照模板。
+
+## 功能一览
+
+| 功能 | 主要入口 | 说明 |
+|---|---|---|
+| 跨服聊天与频道 | `config.yml` 的 `server` / `channels` | 服务器绑定、频道隔离、格式与文本转换 |
+| 私聊、提及、屏蔽、聊天开关 | `/vcmsg`、`/mention`、`/vcx block`、`/vcx on\|off`、`/vcx me` | 玩家间私聊与提醒，以及个人状态管理 |
+| 违禁词与跨服聊天封禁 | `ban-words`、`/vcx ban`、`/vcx unban` | 跨服转发前的过滤，以及管理员封禁/解封发言 |
+| 广播 | `broadcast.yml` | 定时公告、玩家进出与首次欢迎消息 |
+| Tab 列表 | `tab-list` | 玩家条目显示服务器前缀与统一 header/footer |
+| 占位符与诊断 | `/vcx placeholder`、`/vcx status`、`/vcx show-channel-info` | 预览占位符、检查服务器绑定与运行统计 |
+| 配置维护 | `/vcx config diff\|update\|migration`、`/vcx reload` | 查看差异、补齐缺失键与注释、迁移旧结构、热重载 |
+| NitroWater 远程平台（实验性） | `remote`、`/vcx remote` | 可选实例心跳、命令通道与只读状态查询 |
+
+支持平台与各平台差异见[平台支持与适配说明](/guide/intro/platforms)。
 
 ## 功能
 
 ### 跨服聊天
 
-玩家在后端服务器发送消息时，VeloChatX 会按配置的格式转发给**其他服务器**的玩家。
+玩家在 Velocity / BungeeCord 后端服务器发送消息时，VeloChatX 会按配置的格式转发给**其他服务器**的玩家，并支持占位符、颜色与文本转换模型。
 
 ::: warning
 跨服聊天只负责转发其他服务器的消息。玩家在自己子服内看到的聊天，以及子服内部的聊天管理，本插件不做处理。
@@ -34,13 +49,13 @@ VeloChatX 是一款适用于 Minecraft **Velocity 代理端**的多功能跨服�
 ### 跨服私聊与提及
 
 - `/vcmsg`：玩家之间一对一私聊，其他玩家不可见（控制台也可以发送）；
-- `/mention`：提醒某个玩家，支持屏幕标题与提示音。
+- `/mention`：提醒某个玩家，支持屏幕标题与提示音（BungeeCord 端不播放提示音）。
 
 ### 玩家屏蔽与跨服聊天开关
 
 玩家可以用 `/vcx block` 屏蔽其他玩家的聊天、提及与私聊，屏蔽关系保存在数据库中，重启后仍然有效。
 
-玩家也可以用 `/vcx on` / `/vcx off` 开关自己的跨服聊天接收与转发，开关状态同样保存在数据库中。
+玩家也可以用 `/vcx on` / `/vcx off` 开关自己的跨服聊天接收与转发，开关状态同样保存在数据库中；使用 `/vcx me` 可以查看自己的聊天开关、封禁与屏蔽状态。
 
 ### 违禁词过滤
 
@@ -48,7 +63,7 @@ VeloChatX 是一款适用于 Minecraft **Velocity 代理端**的多功能跨服�
 
 ### 跨服聊天封禁
 
-管理员可以用 `/vcx ban <玩家> [时长]` 禁止某个玩家在跨服聊天中发言，并用 `/vcx unban <玩家>` 解除；`/vcx ban list` 查看当前封禁。被禁止的玩家仍可接收跨服聊天，封禁记录保存在数据库中。
+管理员可以用 `/vcx ban <玩家> [时长]` 禁止某个玩家在跨服聊天中发言（省略时长为永久，重复封禁会叠加剩余时长），并用 `/vcx unban <玩家>` 解除；`/vcx ban list` 查看当前封禁。被禁止的玩家仍可接收跨服聊天与使用私聊、提及，封禁记录保存在数据库中。
 
 ### 定时广播
 
@@ -71,11 +86,12 @@ VeloChatX 是一款适用于 Minecraft **Velocity 代理端**的多功能跨服�
 接管玩家列表，在每个玩家名前显示所在服务器，并统一 header/footer：
 
 - 支持动态刷新频率（在线人数越多刷新越慢）；
-- 玩家进出时立即刷新条目与人数统计。
+- 玩家进出时立即刷新条目与人数统计；
+- BungeeCord 端仅支持 header/footer，玩家条目的增删与改名受平台 API 限制不会生效。
 
-### 服务器状态占位符
+### 占位符与诊断
 
-提供服务器、频道、在线人数、玩家延迟等占位符，详见[占位符参考](/reference/placeholder)。
+提供服务器、频道、在线人数、玩家延迟等占位符，可用 `/vcx placeholder <文本>` 在游戏内预览解析结果，详见[占位符参考](/reference/placeholder)。`/vcx status` 与启动自检会报告服务器绑定、频道成员与配置版本问题。
 
 ### NitroWater 远程平台（实验性）
 
@@ -83,9 +99,9 @@ VeloChatX 是一款适用于 Minecraft **Velocity 代理端**的多功能跨服�
 
 ### 配置维护
 
-- `/vcx config diff`：查看与内置模板的差异；
-- `/vcx config update`：补齐新增配置项（会先执行待应用的迁移）；
-- `/vcx config migration`：迁移旧版结构；
-- `/vcx reload`：热重载并重排定时任务。
+- `/vcx config diff`：只读查看与内置模板的键值差异；
+- `/vcx config update`：补齐新增配置项与缺失注释（保留自定义值与注释，会先执行待应用的迁移）；
+- `/vcx config migration`：迁移旧版结构，支持 `--dry-run` 预览；
+- `/vcx reload`：热重载并重排定时任务、重新执行绑定检查。
 
-详见[配置维护与升级](/guide/config/maintenance)。
+详见[配置维护与升级](/guide/config/maintenance)与[消息与本地化](/guide/config/messages)。

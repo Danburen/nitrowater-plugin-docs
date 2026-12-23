@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: "VeloChatX"
-  text: "A versatile Velocity cross-server chat plugin"
+  text: "A versatile Velocity / BungeeCord cross-server chat plugin"
   tagline: Provides almost all the cross-server chat features you could want!
   image: 
     src: /logo.svg
@@ -19,7 +19,7 @@ hero:
 features:
   - icon: 🧰
     title: Multi-functional
-    details: Based on Velocity API, enables cross-server chat with channels, private messages, mentions, scheduled and entry/exit broadcasts, word filtering, blocking, cross-server chat bans and a tab list
+    details: Based on the Velocity / BungeeCord APIs, enables cross-server chat with channels, private messages, mentions, scheduled and entry/exit broadcasts, word filtering, blocking, cross-server chat bans and a tab list
   - icon: ⛳
     title: Easy to Use
     details: Ready to use out of the box with minimal configuration, and you can disable any features you don't need

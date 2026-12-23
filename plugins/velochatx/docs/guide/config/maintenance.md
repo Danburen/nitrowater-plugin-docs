@@ -1,7 +1,10 @@
 # 配置维护与升级
 
-本页介绍 `config.yml` / `broadcast.yml` / `message.yml` 的版本、备份、差异查看、自动补键与结构迁移。
+本页介绍 `config.yml` / `broadcast.yml` / `message.yml` 的版本、备份、差异查看、自动补键、注释补全与结构迁移。
 这些能力用于让旧服务器的配置在升级插件后继续可用，不需要每次手工对照模板。
+
+> [!NOTE]
+> 本文档对应当前 VeloChatX 3.0.0。配置文件的结构版本独立于插件版本：当前 `config.yml` 为 `2.1.1`，`broadcast.yml` / `message.yml` 为 `2.1.0`。
 
 ## 配置文件与版本
 
@@ -49,6 +52,8 @@ config-version: 2.1.1
 
 > [!TIP]
 > `diff` 与 `update` 使用同一份磁盘文件作为依据，所以“diff 里看到的缺失键”就是 update 会补的键。
+>
+> `diff` 只比较键与值，不比较注释；缺失的注释由 `config update` 补全。
 
 ## 补齐缺失键 `config update`
 
@@ -61,14 +66,15 @@ config-version: 2.1.1
 1. 先执行该文件**待应用的结构迁移**（如果有）；
 2. 再补齐模板中存在、而你文件中缺失的键；
 3. 保留你已有的值、注释与键顺序；
-4. 写入前把原文件备份到 `bak/<文件名>.bak`（覆盖上一次备份）；
-5. 成功后自动重载该文件。
+4. 补全缺失的模板注释（上方注释与行尾注释）；已存在的注释不会被替换或删除；
+5. 写入前把原文件备份到 `bak/<文件名>.bak`（覆盖上一次备份）；
+6. 成功后自动重载该文件。
 
 > [!IMPORTANT]
 > `config update` 会**先执行该文件待应用的结构迁移**，再补齐缺失键，因此也能完成旧结构迁移。
 > 如果只想预览或单独执行结构迁移，再使用 `config migration`。
 
-没有任何可补的键时，会直接提示无需更新（若同时执行了待应用迁移，文件仍会被更新并重载）。
+没有任何可补的键或注释时，会直接提示无需更新（若同时执行了待应用迁移或仅补全了注释，文件仍会被更新、备份并重载）。
 
 ## 迁移旧结构 `config migration`
 
@@ -148,12 +154,21 @@ config-version: 2.1.1
 > [!TIP]
 > 迁移/补键后如果某个自定义消息没有生效，先用 `/velochatx config diff message` 确认该键是否仍然存在于模板中。
 
-## 从 2.1.0 升级到 2.1.1
+## 从 2.1.x 升级到 3.0.0
 
-`config.yml` 新增了实验性 `remote` 段（默认关闭）并升到 `2.1.1`。这是纯新增默认配置，**不需要额外 migration**，执行：
+3.0.0 支持 Velocity 与 BungeeCord 双代理端，新增跨服聊天封禁、`/vcx me`、配置注释补全等功能；数据库迁移 `V003` 会在启动时自动创建远程平台与封禁相关表，无需手动操作数据库。原有 2.1.x 配置可以直接沿用，不需要结构迁移。
+
+如果从 2.1.0 升级，`config.yml` 还会补上实验性 `remote` 段（默认关闭）并同步到结构版本 `2.1.1`，这是纯新增默认配置，**不需要额外 migration**，执行：
 
 ```text
 /velochatx config update config
 ```
 
-即可补上 `remote` 段、注释并同步 `config-version`。启用前请阅读[隐私协议](/privacy)，配置说明见[主配置](/guide/config/main#remote-config)与[远程平台](/guide/remote)。
+即可补上 `remote` 段、缺失注释并同步 `config-version`。启用远程平台前请阅读[隐私协议](/privacy)，配置说明见[主配置](/guide/config/main#remote-config)与[远程平台](/guide/remote)。
+
+升级后建议：
+
+1. 启用 BungeeCord 时确认同一个 jar 已放入 BungeeCord 的 `plugins/`，并按[平台支持与适配说明](/guide/intro/platforms)检查已知差异；
+2. 执行 `/velochatx config diff all` 查看配置差异，需要时执行 `/velochatx config update all`；
+3. 执行 `/velochatx status` 检查服务器绑定与频道成员；
+4. 使用 `/vcx me`、`/vcx ban list` 验证新增指令可用。

@@ -1,7 +1,7 @@
 # 隐私协议 <Badge type="warning" text="实验性" />
 
 > 适用功能：VeloChatX 的 NitroWater 远程平台连接（`config.yml` 中的 `remote` 配置）。
-> 更新日期：2026-12-22。
+> 更新日期：2026-12-23。
 
 本协议说明 VeloChatX 的**实验性** NitroWater 远程平台连接功能会处理哪些信息、不会处理哪些信息，以及你可以如何控制这些信息。
 
@@ -51,8 +51,9 @@
 
 远程功能会在插件数据目录中保存少量本地数据：
 
-- `data.db` 的 `remote_credential` 表：密钥标识、密钥末 4 位、密钥哈希、AES-GCM 加密后的 API key、实例 UUID、平台下发的显示名、权限范围、连接状态与时间戳。
+- `data.db` 的 `remote_credential` 表：密钥标识、密钥末 4 位、密钥哈希、AES-GCM 加密后的 API key、实例 UUID（平台报告实例冲突时插件会轮换该 UUID）、平台下发的显示名、权限范围、连接状态与时间戳。
 - `data.db` 的 `remote_event_queue` 表：尚未上传成功的命令结果（例如 `status` 查询结果），最多保留 200 条。
+- 内存中的运行状态：最后收到的事件 ID、心跳序号、停止原因与连接状态，用于诊断和断线续传；重启后重新生成启动 ID 并从平台重新同步。
 - `remote.key`：插件自动生成的本地密钥文件，用于加解密上述 API key；请勿公开或分享该文件及整个插件数据目录。
 - 如果 API key 通过环境变量 `VCX_REMOTE_API_KEY` 提供，它只存在于进程环境中，不会写入磁盘。
 - 日志与 `/velochatx remote status` 只显示脱敏后的密钥（例如 `nw_****<末 4 位>`），不会回显完整密钥。

@@ -1,7 +1,7 @@
 # Privacy Policy <Badge type="warning" text="Experimental" />
 
 > Applies to: the experimental NitroWater remote platform connection of VeloChatX (the `remote` section in `config.yml`).
-> Last updated: 2026-12-22.
+> Last updated: 2026-12-23.
 
 This policy explains what information the **experimental** NitroWater remote platform connection processes, what it does not process, and how you can control it.
 
@@ -51,8 +51,9 @@ The current version does **not** upload:
 
 The remote feature stores a small amount of local data in the plugin data folder:
 
-- `remote_credential` table in `data.db`: key id, last 4 characters, key hash, AES-GCM encrypted API key, instance UUID, platform-assigned display name, scopes, connection status and timestamps.
+- `remote_credential` table in `data.db`: key id, last 4 characters, key hash, AES-GCM encrypted API key, instance UUID (rotated by the plugin if the platform reports an instance conflict), platform-assigned display name, scopes, connection status and timestamps.
 - `remote_event_queue` table in `data.db`: command results not yet uploaded successfully (for example `status` results), limited to 200 rows.
+- In-memory runtime state: last received event ID, heartbeat sequence, halt reason and connection status, used for diagnostics and stream resume; a new boot id is generated after restart and resynchronised with the platform.
 - `remote.key`: a locally generated key file used to encrypt/decrypt the API key. Do not share it or the whole plugin data folder.
 - If the API key comes from `VCX_REMOTE_API_KEY`, it exists only in the process environment and is never written to disk.
 - Logs and `/velochatx remote status` only show a masked key (for example `nw_****<last4>`) and never echo the full key.

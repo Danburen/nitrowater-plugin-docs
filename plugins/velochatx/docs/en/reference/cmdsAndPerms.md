@@ -14,6 +14,7 @@ The main command has these aliases:
 > [!TIP]
 > `/vcx help` requires no permission. Anyone (including the console) can run it, and it only lists subcommands **you are allowed to run**.
 > Tab completion is permission-filtered too: player names are not enumerated without the matching permission.
+> All command aliases and permission filtering work on both proxies; BungeeCord dispatches through a flattened command tree with the same behaviour as Velocity.
 
 ## Player commands
 
@@ -28,12 +29,13 @@ These are player-facing commands. All of them must be run **in game**, except `/
 | `/vcx block <player>` | - | Block a player | `velochatx.player.block` |
 | `/vcx unblock <player>` | - | Unblock a player | `velochatx.player.unblock` |
 | `/vcx list [block]` | - | Show your block list | `velochatx.player.list` |
+| `/vcx me` | - | Show your own chat toggle, ban and block status | `velochatx.player.me` |
 
 ### Mention `/mention <player>` {#mention-command}
 
 - The sender sees "you mentioned X"; the target sees "X mentioned you";
 - With `mention-show-title` enabled, the target also gets an on-screen title;
-- A sound is played;
+- A sound is played (not on BungeeCord because of platform API limits);
 - If the target blocked you, you still see "sent" but they receive nothing (silent block).
 
 ### Private message `/vcmsg <player> <message...>` {#message-command}
@@ -62,6 +64,10 @@ After `/vcx block <player>`:
 
 `/vcx list` is the same as `/vcx list block` and shows blocked players; an empty list prints a notice.
 
+### Personal status `/vcx me`
+
+Prints three lines: cross-server chat toggle (enabled / disabled), cross-server chat ban status (none / remaining time / permanent) and the blocked player list (none / comma-separated names). No admin permission is required.
+
 ## Administrator commands
 
 ### Available to players and console
@@ -85,17 +91,21 @@ See [Config Maintenance and Upgrades](/en/guide/config/maintenance) for details.
 ### Cross-server chat bans `/vcx ban` {#ban-commands}
 
 - `/vcx ban <player> [duration]`: omitting the duration creates a permanent ban; a bare number is parsed as seconds; units `s` / `m` / `h` / `d` / `w` / `mo` / `y` and compound values are supported (for example `100`, `30m`, `1d12h`).
-- The ban only stops the player from **speaking in public cross-server chat**; banned players can still receive cross-server chat and use private messages and mentions. Trying to speak shows `banned-message` / `banned-permanent-message` from `message.yml`.
+- Repeated bans stack: the new duration is added to the remaining time (for example `10m` then `5m` leaves about `15m`); a permanent ban cannot be downgraded by a timed ban. Negative durations are not supported; use `/vcx unban` to remove a ban completely.
+- The ban only stops the player from **speaking in public cross-server chat**; banned players can still receive cross-server chat and use private messages and mentions. If the target is online they are notified once immediately with `banned-message` / `banned-permanent-message` from `message.yml`; offline players receive the notice once on their next login. Chat attempts while banned are blocked silently without repeating the notice.
 - `/vcx ban list` shows active bans and remaining time (`-` for permanent); expired bans expire automatically and are cleaned up.
-- `/vcx unban <player>` removes the ban.
+- `/vcx unban <player>` removes the ban; an online target receives a one-time `unbanned-message` notice.
 - Bans are stored in the `player_ban` table of `data.db` and survive restarts.
 
 ### NitroWater remote platform (experimental) `/vcx remote` {#remote-commands}
 
-- `/vcx remote set <key>`: set the API key issued by NitroWater (`nw_` plus 43 base64url characters); it is stored encrypted locally and, if not already connected, the client immediately tries to connect. The instance UUID is preserved. The full key is never echoed in commands, logs or tab completion.
-- `/vcx remote status`: enable state, connection state, masked key, instance UUID, display name and queued result count.
-- `/vcx remote connect`: connect manually; requires `remote.enable: true` and a configured key.
+- `/vcx remote set <key>`: set the API key issued by NitroWater (`nw_` plus 43 base64url characters); it is stored encrypted locally and, if not already connected, the client immediately tries to connect. Setting a key itself preserves the instance UUID (it rotates only after the platform detects a cloned instance and returns a 409 conflict). The full key is never echoed in commands, logs or tab completion.
+- `/vcx remote status`: enable state, connection state, masked key, instance UUID, display name, queued result count, last event ID and halt reason.
+- `/vcx remote connect`: connect manually or retry; requires `remote.enable: true` and a configured key.
 - `/vcx remote disconnect`: disconnect and stop all outbound requests.
+
+> [!NOTE]
+> When the remote connection halts because of an invalid key (401), missing scope (403), instance limit, the platform disabling integration (503) or repeated conflicts, `remote status` shows the `halt` reason; authentication and scope errors never clear or rotate the stored key automatically.
 
 Enabling it means you agree to the [Privacy Policy](/en/privacy); see [Remote Platform](/en/guide/remote) for configuration and data details.
 
@@ -113,7 +123,7 @@ Enabling it means you agree to the [Privacy Policy](/en/privacy); see [Remote Pl
 
 > [!NOTE]
 > `placeholder` needs a player context to resolve player placeholders, so it is in-game only.
-> "Registered/unregistered" in `/vcx status` compares declared servers with Velocity's registrations; it is not process liveness.
+> "Registered/unregistered" in `/vcx status` compares declared servers with the proxy's registrations; it is not process liveness.
 
 ## Permission model
 
@@ -126,7 +136,8 @@ velochatx
 │  ├─ vcmsg
 │  ├─ on / off
 │  ├─ block / unblock
-│  └─ list
+│  ├─ list
+│  └─ me
 └─ admin         # Admin group
    ├─ status
    ├─ show-channel-info
@@ -153,9 +164,9 @@ So:
 - `velochatx.admin` grants all admin **and** player commands.
 
 > [!IMPORTANT]
-> Velocity has no operator concept. Grant permissions through a proxy permission plugin (LuckPerms for Velocity is recommended).
+> Neither Velocity nor BungeeCord has an operator concept. Grant permissions through the permission plugin for your proxy (LuckPerms is recommended).
 
-LuckPerms examples:
+LuckPerms examples (Velocity uses `/lpv`; BungeeCord uses the corresponding LuckPerms command for that platform, usually `/lp` or `/lpb`):
 
 ```text
 # Grant player commands to the default group
@@ -177,4 +188,4 @@ Use `/velochatx`, `/vcx`, `/vc` or `/chatx` followed by a valid subcommand.
 The subcommand exists but your source lacks the node. Check `velochatx.player` / `velochatx.admin` in LuckPerms.
 
 **Console says a command is in-game only?**
-`on/off/block/unblock/list/placeholder/mention` need a player; `vcmsg`, `status`, `show-channel-info`, `config`, `reload`, `remote`, `ban` and `unban` work from the console.
+`on/off/block/unblock/list/me/placeholder/mention` need a player; `vcmsg`, `status`, `show-channel-info`, `config`, `reload`, `remote`, `ban` and `unban` work from the console.

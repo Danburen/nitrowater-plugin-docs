@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: "VeloChatX"
-  text: "一款多功能的Velocity跨服聊天插件"
+  text: "一款多功能的 Velocity / BungeeCord 跨服聊天插件"
   tagline: 提供你想要的跨服聊天的几乎所有功能!
   image: 
     src: /logo.svg
@@ -20,7 +20,7 @@ hero:
 features:
   - icon: 🧰
     title: 多功能
-    details: 基于 Velocity API 实现的玩家跨服聊天互通，支持分区聊天、跨服私聊、提及、定时与进出广播、违禁词过滤、跨服屏蔽与封禁、Tab 列表
+    details: 基于 Velocity / BungeeCord API 实现的玩家跨服聊天互通，支持分区聊天、跨服私聊、提及、定时与进出广播、违禁词过滤、跨服屏蔽与封禁、Tab 列表
   - icon: ⛳
     title: 轻松上手
     details: 开箱即用，避免比较繁琐的配置，您不需要的功能也可以直接关闭

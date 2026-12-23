@@ -7,6 +7,7 @@ const guideSidebar = [
         items: [
             { text: 'What is VeloChatX', link: '/en/guide/intro/whats-this' },
             { text: 'Getting Started', link: '/en/guide/intro/get-start' },
+            { text: 'Platform Support', link: '/en/guide/intro/platforms' },
         ],
     },
     {
@@ -14,6 +15,7 @@ const guideSidebar = [
         collapsed: false,
         items: [
             { text: 'Main Configuration', link: '/en/guide/config/main' },
+            { text: 'Messages & Localization', link: '/en/guide/config/messages' },
             { text: 'Servers & Channels', link: '/en/guide/config/cross-server-chat' },
             { text: 'Entry/Exit Broadcasts', link: '/en/guide/config/passive-broadcast' },
             { text: 'Scheduled Broadcasts', link: '/en/guide/config/active-broadcast' },

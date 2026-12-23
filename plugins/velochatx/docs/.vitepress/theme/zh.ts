@@ -7,6 +7,7 @@ const guideSidebar = [
         items: [
             { text: '什么是VeloChatX',link: '/guide/intro/whats-this' },
             { text: '开始使用',link: '/guide/intro/get-start' },
+            { text: '平台支持', link: '/guide/intro/platforms' },
         ],
     },
     {
@@ -14,6 +15,7 @@ const guideSidebar = [
         collapsed: false,
         items:[
             { text: '主配置',link: '/guide/config/main' },
+            { text: '消息与本地化',link: '/guide/config/messages' },
             { text: '服务器与频道',link: '/guide/config/cross-server-chat' },
             { text: '玩家进出广播',link: '/guide/config/passive-broadcast' },
             { text: '定时广播',link: '/guide/config/active-broadcast' },

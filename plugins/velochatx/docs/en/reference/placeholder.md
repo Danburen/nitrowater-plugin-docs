@@ -95,3 +95,14 @@ entry-broadcast:
   backend:
     join-message: "§a(+)§r{Prefix}{Player}{Suffix} joined {channel}{Server}"
 ```
+
+### Player messages
+
+```yaml
+# message.yml
+mention-receive-message: "{Server}{Group}{Prefix}{Player}{Suffix} §6 mentioned you!"
+msg-receive-message: "[§cPM§r] {Server}{Group}{Prefix}{Player}{Suffix} §7->§r §2You §8:§r {Message}"
+```
+
+> [!NOTE]
+> `{...}` / `%...%` is placeholder syntax; a few messages in `message.yml` also contain a Java format argument `%s` (for example `fail-find-player-message` and `banned-message`) filled by the plugin with the target name or remaining time — do not confuse it with placeholders. See [Messages and Localization](/en/guide/config/messages).

@@ -14,6 +14,7 @@
 > [!TIP]
 > `/vcx help` 无需任何权限，任何玩家（包括控制台）都可以使用，并且只会列出**你有权限执行**的子指令。
 > 指令补全同样会按权限过滤，没有权限时不会枚举在线玩家名字。
+> 两个代理端均支持上述指令别名与权限过滤；BungeeCord 使用扁平化命令树分发，行为与 Velocity 一致。
 
 ## 玩家指令
 
@@ -28,12 +29,13 @@
 | `/vcx block <玩家>` | - | 屏蔽某个玩家 | `velochatx.player.block` |
 | `/vcx unblock <玩家>` | - | 取消屏蔽某个玩家 | `velochatx.player.unblock` |
 | `/vcx list [block]` | - | 查看自己已屏蔽的玩家列表 | `velochatx.player.list` |
+| `/vcx me` | - | 查看自己的跨服聊天开关、封禁与屏蔽状态 | `velochatx.player.me` |
 
 ### 提及 `/mention <玩家>` {#mention-command}
 
 - 发送者会看到「你提及了谁」，被提及者会看到「谁提及了你」；
 - 若开启 `mention-show-title`，被提及者屏幕中央还会显示标题；
-- 会播放一次提示音；
+- 会播放一次提示音（BungeeCord 端受平台 API 限制不会播放）；
 - 被提及者如果屏蔽了你，你会看到“已发送”，但对方不会收到（静默屏蔽）。
 
 ### 私聊 `/vcmsg <玩家> <消息...>` {#message-command}
@@ -62,6 +64,10 @@
 
 `/vcx list` 等价于 `/vcx list block`，列出你已屏蔽的玩家；没有记录时会提示列表为空。
 
+### 个人状态 `/vcx me`
+
+依次显示三行：跨服聊天开关（已开启 / 已关闭）、跨服聊天封禁状态（正常 / 剩余时长 / 永久）和已屏蔽玩家列表（无 / 玩家名列表），无需管理员权限。
+
 ## 管理员指令
 
 ### 玩家与控制台都能执行
@@ -85,17 +91,21 @@
 ### 跨服聊天封禁 `/vcx ban` {#ban-commands}
 
 - `/vcx ban <玩家> [时长]`：省略时长表示永久封禁；纯数字按秒解析；支持 `s` / `m` / `h` / `d` / `w` / `mo` / `y` 单位与组合（例如 `100`、`30m`、`1d12h`）。
-- 封禁只限制玩家在**公共跨服聊天中发言**；被禁止的玩家仍可接收跨服聊天，也可以使用私聊与提及。尝试发言时会收到 `message.yml` 中 `banned-message` / `banned-permanent-message` 的提示。
+- 重复封禁会叠加时长：新的时长会加到当前剩余时间上（例如先 `10m` 再 `5m`，剩余约 `15m`）；永久封禁不会被限时封禁降级。不支持负数时长，需要完全解除封禁时使用 `/vcx unban`。
+- 封禁只限制玩家在**公共跨服聊天中发言**；被禁止的玩家仍可接收跨服聊天，也可以使用私聊与提及。封禁成功时如果目标在线会立即收到一次 `message.yml` 中 `banned-message` / `banned-permanent-message` 的提示；离线玩家会在下次登录时收到一次提示，之后被封禁期间尝试发言会被静默拦截，不再每次重复提示。
 - `/vcx ban list` 显示当前有效封禁与剩余时间（`-` 表示永久）；过期封禁会自动失效并清理。
-- `/vcx unban <玩家>` 解除封禁。
+- `/vcx unban <玩家>` 解除封禁；如果目标在线，会收到一次 `unbanned-message` 的解封提示。
 - 封禁记录保存在 `data.db` 的 `player_ban` 表中，重启后仍然有效。
 
 ### NitroWater 远程平台（实验性） `/vcx remote` {#remote-commands}
 
-- `/vcx remote set <密钥>`：设置 NitroWater 签发的 API key（格式 `nw_` 加 43 位 base64url 字符），本地加密保存；若当前尚未连接，会立即尝试连接。实例 UUID 保持不变，完整密钥不会在命令回显、日志或补全中出现。
-- `/vcx remote status`：显示启用状态、连接状态、脱敏密钥、实例 UUID、显示名与待发送结果数量。
-- `/vcx remote connect`：手动连接；要求 `remote.enable: true` 且已配置密钥。
+- `/vcx remote set <密钥>`：设置 NitroWater 签发的 API key（格式 `nw_` 加 43 位 base64url 字符），本地加密保存；若当前尚未连接，会立即尝试连接。设置密钥本身不会改变实例 UUID（仅当平台检测到同一实例被复制并返回 409 冲突时才会轮换），完整密钥不会在命令回显、日志或补全中出现。
+- `/vcx remote status`：显示启用状态、连接状态、脱敏密钥、实例 UUID、显示名、待发送结果数量、最后事件 ID 与停止原因。
+- `/vcx remote connect`：手动连接或重试；要求 `remote.enable: true` 且已配置密钥。
 - `/vcx remote disconnect`：断开连接并停止所有出站请求。
+
+> [!NOTE]
+> 远程连接因密钥失效（401）、权限不足（403）、实例数量超限、平台关闭集成（503）或连续冲突而停止时，`remote status` 会显示 `halt` 原因；认证与权限类错误不会自动清空或轮换本地密钥。
 
 启用即表示同意[隐私协议](/privacy)，配置与数据说明见[远程平台](/guide/remote)。
 
@@ -113,7 +123,7 @@
 
 > [!NOTE]
 > `placeholder` 需要玩家上下文才能解析玩家类占位符，因此只能游戏内使用。
-> `/vcx status` 输出中的“已注册/未注册”指的是「配置声明」与「Velocity 已注册」的对比，不是服务器进程的存活状态。
+> `/vcx status` 输出中的“已注册/未注册”指的是「配置声明」与「代理端已注册」的对比，不是服务器进程的存活状态。
 
 ## 权限模型
 
@@ -126,7 +136,8 @@ velochatx
 │  ├─ vcmsg
 │  ├─ on / off
 │  ├─ block / unblock
-│  └─ list
+│  ├─ list
+│  └─ me
 └─ admin         # 管理组
    ├─ status
    ├─ show-channel-info
@@ -153,9 +164,9 @@ velochatx
 - `velochatx.admin` 会同时获得全部管理指令与玩家指令。
 
 > [!IMPORTANT]
-> Velocity 没有原版 OP 概念，权限必须通过代理端权限插件授予（推荐 LuckPerms for Velocity）。
+> Velocity 与 BungeeCord 都没有原版 OP 概念，权限必须通过对应代理端的权限插件授予（推荐 LuckPerms）。
 
-LuckPerms 授权示例：
+LuckPerms 授权示例（Velocity 使用 `/lpv`；BungeeCord 使用该平台 LuckPerms 对应指令，通常为 `/lp` 或 `/lpb`）：
 
 ```text
 # 给默认组玩家权限
@@ -177,4 +188,4 @@ LuckPerms 授权示例：
 说明子指令存在但当前来源没有对应权限；先检查 LuckPerms 的 `velochatx.player` / `velochatx.admin`。
 
 **控制台执行玩家指令提示“此命令只能在游戏中使用”？**
-`on/off/block/unblock/list/placeholder/mention` 需要玩家身份；`vcmsg`、`status`、`show-channel-info`、`config`、`reload`、`remote`、`ban`、`unban` 可以在控制台执行。
+`on/off/block/unblock/list/me/placeholder/mention` 需要玩家身份；`vcmsg`、`status`、`show-channel-info`、`config`、`reload`、`remote`、`ban`、`unban` 可以在控制台执行。
