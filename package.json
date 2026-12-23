@@ -8,12 +8,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "dev:velochatx": "node scripts/dev.mjs velochatx",
     "build": "node scripts/build.mjs",
     "build:velochatx": "node scripts/build.mjs velochatx",
     "pages:landing": "node scripts/pages-landing.mjs",
-    "preview": "vitepress preview plugins/velochatx/docs",
+    "preview": "vitepress preview plugins/velochatx/docs --port 6100",
     "docker:build": "docker build -t nitrowater-plugin-docs:local ."
   },
   "devDependencies": {
