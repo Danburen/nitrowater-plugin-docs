@@ -43,6 +43,9 @@ const outDir =
   process.env.DOCS_OUT_DIR ??
   resolve(here, '../../../..', 'dist', prefix, plugin.id)
 
+// "在 GitHub 上编辑此页面" 指向文档仓（本仓），不是插件源码仓。
+const editLinkPattern = `https://github.com/Danburen/nitrowater-plugin-docs/edit/main/plugins/${plugin.id}/docs/:path`
+
 export default defineConfig({
   title: plugin.name,
   description: plugin.description ?? `${plugin.name} documentation`,
@@ -65,12 +68,24 @@ export default defineConfig({
     root: {
       label: '简体中文',
       lang: 'zh-CN',
-      themeConfig: zhThemeConfig,
+      themeConfig: {
+        ...zhThemeConfig,
+        editLink: {
+          pattern: editLinkPattern,
+          text: '在 GitHub 上编辑此页面',
+        },
+      },
     },
     en: {
       label: 'English',
       lang: 'en-US',
-      themeConfig: enThemeConfig,
+      themeConfig: {
+        ...enThemeConfig,
+        editLink: {
+          pattern: editLinkPattern,
+          text: 'Edit this page on GitHub',
+        },
+      },
     },
   },
   search: {

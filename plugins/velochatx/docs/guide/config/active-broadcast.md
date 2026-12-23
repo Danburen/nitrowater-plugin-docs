@@ -94,7 +94,7 @@ locale:
 
 ## 从旧版升级
 
-`broadcast.yml` 的 `config-version` 同样是 `2.1.0`。如果从 2.0 升级，建议依次执行：
+`broadcast.yml` 的 `config-version` 当前为 `2.1.1`。如果从 2.0 升级，建议依次执行：
 
 ```text
 /velochatx config migration broadcast

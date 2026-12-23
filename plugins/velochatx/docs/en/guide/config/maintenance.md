@@ -4,7 +4,7 @@ This page covers versions, backups, diffs, key supplementation, comment suppleme
 These features keep an existing server's configuration usable after a plugin upgrade without manual template comparison.
 
 > [!NOTE]
-> This documentation corresponds to VeloChatX 3.0.0. Config schema versions are independent of the plugin version: `config.yml` is currently `2.1.1`, and `broadcast.yml` / `message.yml` are `2.1.0`.
+> This documentation corresponds to VeloChatX 3.0.0. Config schema versions are independent of the plugin version: `config.yml`, `broadcast.yml` and `message.yml` are currently all `2.1.1`.
 
 ## Files and versions
 
@@ -13,8 +13,8 @@ On first start the plugin creates:
 ```text
 .
 ├─ config.yml            # Main config (config-version: 2.1.1, includes experimental remote section)
-├─ broadcast.yml         # Scheduled and entry broadcasts (config-version: 2.1.0)
-├─ message.yml           # Player-facing messages (config-version: 2.1.0)
+├─ broadcast.yml         # Scheduled and entry broadcasts (config-version: 2.1.1)
+├─ message.yml           # Player-facing messages (config-version: 2.1.1)
 ├─ data.db.mv.db         # H2 database (block list, chat toggle, bans, remote credentials, ...)
 ├─ remote.key            # Local encryption key for remote credentials (auto-generated; keep private)
 └─ bak/                  # Backups created by update / migration
@@ -27,9 +27,10 @@ config-version: 2.1.1
 ```
 
 - It describes the file's schema version and is used to decide whether keys must be added or the structure migrated;
-- Each file's version is maintained independently (`config.yml` is currently `2.1.1`; `broadcast.yml` / `message.yml` are `2.1.0`);
+- Each file's version is maintained independently (`config.yml`, `broadcast.yml` and `message.yml` are currently all `2.1.1`);
 - You normally do **not** edit it by hand;
-- Bundled messages (`system-message/*.yml`) live inside the jar and are not generated on disk.
+- Bundled messages (`system-message/*.yml`) live inside the jar and are not generated on disk;
+- When changing the semantic content of a config template (keys, structure, types or defaults), contributors must increment its `config-version`; comment-only or formatting changes do not require a bump. CI and the local `./gradlew verifyConfigVersions` task compare against the previous release tag and reject missing bumps.
 
 > [!WARNING]
 > Back up the whole `plugins/VeloChatX/` directory before large manual edits or upgrades.

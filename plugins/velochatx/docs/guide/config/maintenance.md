@@ -4,7 +4,7 @@
 这些能力用于让旧服务器的配置在升级插件后继续可用，不需要每次手工对照模板。
 
 > [!NOTE]
-> 本文档对应当前 VeloChatX 3.0.0。配置文件的结构版本独立于插件版本：当前 `config.yml` 为 `2.1.1`，`broadcast.yml` / `message.yml` 为 `2.1.0`。
+> 本文档对应当前 VeloChatX 3.0.0。配置文件的结构版本独立于插件版本：当前 `config.yml` / `broadcast.yml` / `message.yml` 均为 `2.1.1`。
 
 ## 配置文件与版本
 
@@ -13,8 +13,8 @@
 ```text
 .
 ├─ config.yml            # 主配置（当前 config-version: 2.1.1，含实验性 remote 段）
-├─ broadcast.yml         # 定时广播、玩家进出广播（config-version: 2.1.0）
-├─ message.yml           # 玩家可见消息（config-version: 2.1.0）
+├─ broadcast.yml         # 定时广播、玩家进出广播（config-version: 2.1.1）
+├─ message.yml           # 玩家可见消息（config-version: 2.1.1）
 ├─ data.db.mv.db         # H2 数据库（屏蔽、聊天开关、封禁、远程凭据等）
 ├─ remote.key            # 远程凭据本地加密密钥（自动生成，请勿公开）
 └─ bak/                  # 执行 update / migration 时的备份目录
@@ -27,9 +27,10 @@ config-version: 2.1.1
 ```
 
 - `config-version` 表示该文件的结构版本，由插件用于判断是否需要补齐键或迁移结构；
-- 各配置文件的版本号独立维护（`config.yml` 当前为 `2.1.1`，`broadcast.yml` / `message.yml` 当前为 `2.1.0`）；
+- 各配置文件的版本号独立维护（当前 `config.yml` / `broadcast.yml` / `message.yml` 均为 `2.1.1`）；
 - 通常**不需要手动修改**；
-- 插件内置消息文件（`system-message/*.yml`）打包在 jar 内，不会生成到插件目录。
+- 插件内置消息文件（`system-message/*.yml`）打包在 jar 内，不会生成到插件目录；
+- 开发时若修改了配置模板的语义内容（键、结构、类型或默认值），必须递增对应的 `config-version`；仅注释或格式变化无需递增。CI 与本地 `./gradlew verifyConfigVersions` 会和上一个发布 tag 对比并拦截遗漏版本号的改动。
 
 > [!WARNING]
 > 在手动大改配置或升级前，建议先完整备份整个 `plugins/VeloChatX/` 目录。

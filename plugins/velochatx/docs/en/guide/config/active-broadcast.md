@@ -93,7 +93,7 @@ locale:
 
 ## Upgrading from an older version
 
-`broadcast.yml` also carries `config-version: 2.1.0`. When upgrading from 2.0:
+`broadcast.yml` currently carries `config-version: 2.1.1`. When upgrading from 2.0:
 
 ```text
 /velochatx config migration broadcast

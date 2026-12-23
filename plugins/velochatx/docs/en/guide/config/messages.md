@@ -5,7 +5,7 @@ This page explains the structure of the player-facing `message.yml` file, what c
 ## File and Version
 
 - On first start the plugin generates `message.yml` from the bundled template matching `locale` (`zh` / `en`) in `config.yml`;
-- `message.yml` currently carries `config-version: 2.1.0`, which is used by the config maintenance commands; normally leave it alone;
+- `message.yml` currently carries `config-version: 2.1.1`, which is used by the config maintenance commands; normally leave it alone;
 - **Never remove or rename keys** — doing so makes the corresponding message or command feedback disappear; values are free to edit;
 - Admin/console texts (command help, `/vcx status`, binding diagnostics, ban management responses, remote platform status, etc.) live in bundled `system-message/*.yml` inside the jar and are not generated on disk.
 

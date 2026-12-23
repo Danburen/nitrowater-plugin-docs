@@ -18,8 +18,8 @@ NitroWater 生态的插件文档构建仓。每个 Minecraft 插件在 `plugins/
 ```powershell
 npm install
 
-# 本地开发单个插件
-npx vitepress dev plugins/velochatx/docs --port 6101
+# 本地开发 VeloChatX 文档
+npm run dev:velochatx
 # -> http://localhost:6101/velochatx/
 ```
 
@@ -48,4 +48,5 @@ node scripts/pages-landing.mjs
 ## 文档导航
 
 - [详细指南](./guide.md) — 目录结构、产物契约、环境变量、新增插件、CI 与排障
+- [贡献指南](../CONTRIBUTING.md) — 文档修改与 PR 简明说明（英文）
 - [AGENTS.md](../AGENTS.md) — 面向 AI 与贡献者的精简约定

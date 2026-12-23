@@ -16,8 +16,8 @@ Requires Node.js ≥ 20.
 ```powershell
 npm install
 
-# Local development for one plugin
-npx vitepress dev plugins/velochatx/docs --port 6101
+# Local development for VeloChatX docs
+npm run dev:velochatx
 # -> http://localhost:6101/velochatx/
 ```
 
@@ -47,4 +47,5 @@ node scripts/pages-landing.mjs
 
 - [简体中文 README](./docs/README.zh-CN.md) — 中文版快速开始与构建说明
 - [Guide](./docs/guide.md) — repository layout, output contract, environment variables, adding plugins, CI and troubleshooting
+- [Contributing](./CONTRIBUTING.md) — concise guide for editing docs and opening PRs
 - [AGENTS.md](./AGENTS.md) — concise rules for AI and human contributors

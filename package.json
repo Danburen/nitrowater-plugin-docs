@@ -8,6 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "dev:velochatx": "vitepress dev plugins/velochatx/docs --port 6101",
     "build": "node scripts/build.mjs",
     "build:velochatx": "node scripts/build.mjs velochatx",
     "pages:landing": "node scripts/pages-landing.mjs",
